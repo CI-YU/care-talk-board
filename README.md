@@ -42,6 +42,10 @@ BASE_PATH=/care-talk-board/ npm run build
 
 建置時會自動產生 `dist/sw.js`，讓網頁可以離線開啟。
 
+### 部署到 GitHub Pages
+
+`.github/workflows/deploy.yml` 會在每次推送到 `main` 時自動建置並發布，網址是 `https://<帳號>.github.io/<repo 名稱>/`。第一次要在 GitHub repo 的 **Settings → Pages → Source** 選 **GitHub Actions**。
+
 ## 已知限制
 
 - 聽寫使用瀏覽器內建的 Web Speech API：只支援國語、需要網路，在 Chrome 上聲音會送到 Google 的伺服器處理。沒網路時請改用手機鍵盤上的麥克風或直接打字。
