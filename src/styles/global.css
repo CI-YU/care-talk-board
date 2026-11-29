@@ -218,6 +218,9 @@ p {
 .card {
   --stock: var(--stock-yellow);
   position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   border: 2px solid var(--card-edge);
   border-radius: var(--r-card);
   background: var(--stock);

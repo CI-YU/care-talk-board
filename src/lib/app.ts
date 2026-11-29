@@ -703,35 +703,10 @@ new ResizeObserver(() => {
 
 $('holdupSpeak').addEventListener('click', () => speak($('holdupText').textContent ?? ''));
 
-// Long press to put the card down, so a shaky touch never closes it by accident.
-// Keyboard users press Enter or Escape, which close it immediately.
-(function longPress() {
-  const btn = $('holdupClose');
-  const HOLD = 900;
-  btn.style.setProperty('--hold-ms', `${HOLD}ms`);
-  let timer = 0;
-  const cancel = () => {
-    window.clearTimeout(timer);
-    btn.classList.remove('is-pressing');
-  };
-  btn.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    btn.setPointerCapture(e.pointerId);
-    btn.classList.add('is-pressing');
-    timer = window.setTimeout(() => {
-      cancel();
-      buzz(30);
-      putDown();
-    }, HOLD);
-  });
-  btn.addEventListener('pointerup', cancel);
-  btn.addEventListener('pointercancel', cancel);
-  btn.addEventListener('lostpointercapture', cancel);
-  btn.addEventListener('click', (e) => {
-    // A synthetic click from the keyboard has detail 0.
-    if ((e as MouseEvent).detail === 0) putDown();
-  });
-})();
+$('holdupClose').addEventListener('click', () => {
+  buzz();
+  putDown();
+});
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !holdup.hidden) putDown();

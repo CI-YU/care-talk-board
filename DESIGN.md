@@ -326,7 +326,7 @@ The signature component.
 - **Quick answer variant:** transparent with a 2px `ink` border, no tilt, no shadow; it becomes a white card only when held up.
 
 ### Held-Up Card
-Tapping any card holds it up. A full-screen dialog fills with the card's stock (or with the stall ground for the staff board), shows the speaker (長輩說 / 家訪員說) at 17px and 78% opacity, the icon at 84px, and the message fitted as large as it will go. It arrives with the lift: from 14% lower, 0.9 scale and -1.6° to rest over 380ms on the exponential ease-out. Two 68px actions sit at the bottom on a translucent black wash with a currentColor border: read aloud, and 按住 放下, which must be held for 900ms while a fill sweeps left to right. Escape also puts it down.
+Tapping any card holds it up. A full-screen dialog fills with the card's stock (or with the stall ground for the staff board), shows the speaker (長輩說 / 家訪員說) at 17px and 78% opacity, the icon at 84px, and the message fitted as large as it will go. It arrives with the lift: from 14% lower, 0.9 scale and -1.6° to rest over 380ms on the exponential ease-out. Two 68px actions sit at the bottom on a translucent black wash with a currentColor border: read aloud, and 關閉, a normal tap. Escape also puts it down. The overlay and every card disable text selection and the iOS callout, so a long press on a phone never opens the copy menu.
 
 ### Inputs / Fields
 - **Style:** 2px `line` border, 12px radius, `surface` fill on the board (`ground` inside sheets), 19-20px text, `ink` caret.

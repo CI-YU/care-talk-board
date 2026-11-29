@@ -278,9 +278,9 @@ const tabs = [
           <Fragment set:html={icon('volume-2', 26)} />
           <span>唸出來</span>
         </button>
-        <button class="btn holdup-btn holdup-close" type="button" id="holdupClose">
-          <span class="press-fill" aria-hidden="true"></span>
-          <span class="press-label">按住 放下</span>
+        <button class="btn holdup-btn" type="button" id="holdupClose">
+          <Fragment set:html={icon('x', 26)} />
+          <span>關閉</span>
         </button>
       </div>
     </div>
@@ -968,6 +968,10 @@ const tabs = [
     position: fixed;
     inset: 0;
     z-index: 50;
+    /* A long press on a phone would otherwise select the text and pop up the copy menu. */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
     background: var(--ground);
     display: flex;
     padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
@@ -1048,25 +1052,6 @@ const tabs = [
     background: rgb(0 0 0 / 0.08);
     border-color: currentColor;
     color: inherit;
-  }
-  .holdup-close {
-    position: relative;
-    overflow: hidden;
-  }
-  .press-fill {
-    position: absolute;
-    inset: 0;
-    background: currentColor;
-    opacity: 0.22;
-    transform-origin: left;
-    transform: scaleX(0);
-  }
-  .holdup-close.is-pressing .press-fill {
-    transform: scaleX(1);
-    transition: transform var(--hold-ms, 900ms) linear;
-  }
-  .press-label {
-    position: relative;
   }
 
   /* ---------- Sheets ---------- */
