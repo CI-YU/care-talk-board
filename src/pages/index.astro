@@ -40,7 +40,11 @@ const tabs = [
 
 <Base title="長輩溝通板">
   <header class="topbar">
-    <h1 class="brand">長輩溝通板</h1>
+    <h1 class="sr-only">長輩溝通板</h1>
+    <button class="elder-btn" type="button" id="elderBtn" aria-haspopup="dialog">
+      <Fragment set:html={icon('users', 24)} />
+      <span class="elder-btn-name" id="elderName">選擇長輩</span>
+    </button>
     <div class="topbar-actions">
       <button class="btn btn-quiet btn-icon" type="button" id="openSettings" aria-label="設定">
         <Fragment set:html={icon('settings', 26)} />
@@ -56,13 +60,17 @@ const tabs = [
     <!-- ============ 說給他看 ============ -->
     <section class="panel panel-speak" id="panel-speak" role="tabpanel" aria-labelledby="tab-speak">
       <div class="board" id="board">
-        <div class="board-status" aria-live="polite">
-          <span class="live-dot" id="liveDot" hidden></span>
-          <span id="boardStatus">家訪員說</span>
-        </div>
-        <div class="board-size" role="group" aria-label="字體大小">
-          <button class="btn btn-quiet btn-icon" type="button" data-size="-1" aria-label="字變小">A−</button>
-          <button class="btn btn-quiet btn-icon" type="button" data-size="1" aria-label="字變大">A+</button>
+        <p class="elder-note" id="elderNote" hidden></p>
+        <div class="board-top">
+          <div class="board-status" id="boardStatus" aria-live="polite" hidden>
+            <span class="live-dot"></span>
+            <span>正在聽…</span>
+          </div>
+          <div class="board-size" role="group" aria-label="字體大小">
+            <button class="btn btn-quiet size-btn" type="button" id="sizeDown" aria-label="字變小">A−</button>
+            <button class="btn btn-quiet size-auto" type="button" id="sizeAuto" aria-label="字體大小：自動填滿，按一下恢復自動">自動</button>
+            <button class="btn btn-quiet size-btn" type="button" id="sizeUp" aria-label="字變大">A+</button>
+          </div>
         </div>
         <div class="board-fit" id="boardFit">
           <p class="board-text" id="boardText" aria-live="polite"></p>
@@ -137,10 +145,10 @@ const tabs = [
           }
         </div>
         <h2 class="wall-title">我想要</h2>
-        <div class="needs">
+        <div class="needs needs-wall">
           {
-            NEEDS.slice(0, 6).map((n) => (
-              <button class={`card stock-${n.stock} card-need`} type="button" data-answer={n.say ?? n.text} data-short={n.text} data-stock={n.stock}>
+            NEEDS.map((n) => (
+              <button class={`card stock-${n.stock} card-need`} type="button" data-need={n.id} data-answer={n.say ?? n.text} data-short={n.text} data-stock={n.stock}>
                 <span class="card-icon"><Fragment set:html={icon(n.icon, 36)} /></span>
                 <span class="card-text">{n.text}</span>
               </button>
@@ -188,7 +196,7 @@ const tabs = [
         <div class="needs">
           {
             NEEDS.map((n) => (
-              <button class={`card stock-${n.stock} card-need`} type="button" data-answer={n.say ?? n.text} data-short={n.text} data-stock={n.stock}>
+              <button class={`card stock-${n.stock} card-need`} type="button" data-need={n.id} data-answer={n.say ?? n.text} data-short={n.text} data-stock={n.stock}>
                 <span class="card-icon"><Fragment set:html={icon(n.icon, 36)} /></span>
                 <span class="card-text">{n.text}</span>
               </button>
@@ -286,6 +294,23 @@ const tabs = [
         <Fragment set:html={icon('x', 26)} />
       </button>
     </div>
+    <div class="export" id="exportActions">
+      <div class="export-row">
+        <button class="btn btn-primary" type="button" id="exportCopy" data-export>
+          <Fragment set:html={icon('copy', 22)} />
+          <span>複製</span>
+        </button>
+        <button class="btn" type="button" id="exportShare" data-export>
+          <Fragment set:html={icon('share-2', 22)} />
+          <span>分享</span>
+        </button>
+        <button class="btn" type="button" id="exportFile" data-export>
+          <Fragment set:html={icon('download', 22)} />
+          <span>存成檔案</span>
+        </button>
+      </div>
+      <p class="export-note">紀錄裡有長輩的個人資料，請只傳到機構的家訪紀錄或內部群組。</p>
+    </div>
     <ol class="log-list" id="logList"></ol>
     <p class="log-empty" id="logEmpty">還沒有紀錄。聽寫、打字和長輩的回應都會記在這裡。</p>
   </dialog>
@@ -311,6 +336,10 @@ const tabs = [
       </div>
       <label class="field-label" for="addText">要說的話</label>
       <textarea id="addText" rows="2" maxlength="60" required placeholder="例如：等一下要換藥喔"></textarea>
+      <label class="switch" id="addOwnRow" hidden>
+        <span>只給「<span id="addOwnName"></span>」用</span>
+        <input type="checkbox" id="addOwn" />
+      </label>
       <p class="field-label" id="addCatLabel">分類</p>
       <div class="cat-pick" id="addCat" role="radiogroup" aria-labelledby="addCatLabel"></div>
       <button class="btn btn-primary btn-wide" type="submit">加入常用語</button>
@@ -325,6 +354,7 @@ const tabs = [
         <Fragment set:html={icon('x', 26)} />
       </button>
     </div>
+    <p class="settings-scope" id="settingsScope" hidden></p>
     <p class="field-label" id="themeLabel">配色</p>
     <div class="theme-pick" role="radiogroup" aria-labelledby="themeLabel">
       <button type="button" role="radio" data-theme-pick="black-yellow" class="theme-swatch sw-by">黑底黃字</button>
@@ -337,6 +367,14 @@ const tabs = [
       <button type="button" role="radio" data-rate="0.9">普通</button>
       <button type="button" role="radio" data-rate="1.1">快</button>
     </div>
+    <p class="field-label" id="autoClearLabel">忘記按「結束家訪」時，自動清除</p>
+    <div class="seg" role="radiogroup" aria-labelledby="autoClearLabel">
+      <button type="button" role="radio" data-autoclear="1">1 小時</button>
+      <button type="button" role="radio" data-autoclear="4">4 小時</button>
+      <button type="button" role="radio" data-autoclear="8">8 小時</button>
+      <button type="button" role="radio" data-autoclear="0">不要</button>
+    </div>
+    <p class="settings-note">超過設定的時間沒有使用，畫面上的字、紀錄、長輩的回應和手寫都會清除。常用語和設定會保留。</p>
     <label class="switch">
       <span>長輩點卡片時自動唸出來</span>
       <input type="checkbox" id="autoSpeak" />
@@ -346,6 +384,68 @@ const tabs = [
       <input type="checkbox" id="haptics" />
     </label>
     <p class="settings-note" id="speechNote"></p>
+  </dialog>
+
+  <!-- ============ Elders ============ -->
+  <dialog class="sheet" id="eldersSheet" aria-labelledby="eldersTitle">
+    <div class="sheet-head">
+      <h2 id="eldersTitle">要拜訪哪一位長輩？</h2>
+      <button class="btn btn-quiet btn-icon" type="button" data-close aria-label="關閉">
+        <Fragment set:html={icon('x', 26)} />
+      </button>
+    </div>
+    <ul class="elder-list" id="elderList"></ul>
+    <p class="log-empty" id="elderEmpty">還沒有長輩的資料。新增之後，每次家訪選一下，畫面就會照這位長輩的狀況調整。</p>
+    <button class="btn btn-primary btn-wide" type="button" id="elderAdd">
+      <Fragment set:html={icon('plus', 22)} />
+      <span>新增長輩</span>
+    </button>
+    <button class="btn btn-quiet btn-wide" type="button" id="elderNone">不選長輩，用一般設定</button>
+  </dialog>
+
+  <dialog class="sheet" id="editorSheet" aria-labelledby="editorTitle">
+    <div class="sheet-head">
+      <h2 id="editorTitle">新增長輩</h2>
+      <button class="btn btn-quiet btn-icon" type="button" data-close aria-label="關閉">
+        <Fragment set:html={icon('x', 26)} />
+      </button>
+    </div>
+    <div class="editor-body">
+      <label class="field-label" for="edName">稱呼</label>
+      <input class="field" id="edName" maxlength="20" placeholder="例如：王奶奶（春日路）" autocomplete="off" />
+      <p class="settings-note">只填你認得出來的稱呼，不要填全名、身分證或地址。</p>
+
+      <label class="field-label" for="edNote">備註</label>
+      <input class="field" id="edNote" maxlength="40" placeholder="例如：台語為主、右耳比較好" autocomplete="off" />
+
+      <p class="field-label">狀況（可以選很多個，畫面會自動調整）</p>
+      <div class="conds" id="edConds"></div>
+
+      <p class="field-label" id="edStartLabel">一開始打開</p>
+      <div class="seg" role="radiogroup" aria-labelledby="edStartLabel">
+        <button type="button" role="radio" data-ed-start="speak">說給他看</button>
+        <button type="button" role="radio" data-ed-start="respond">長輩回應</button>
+      </div>
+
+      <p class="field-label" id="edSpeakLabel">長輩點卡片時唸出來</p>
+      <div class="seg" role="radiogroup" aria-labelledby="edSpeakLabel">
+        <button type="button" role="radio" data-ed-speak="true">要</button>
+        <button type="button" role="radio" data-ed-speak="false">不要</button>
+        <button type="button" role="radio" data-ed-speak="default">照一般設定</button>
+      </div>
+
+      <p class="field-label" id="edBigLabel">卡片大小</p>
+      <div class="seg" role="radiogroup" aria-labelledby="edBigLabel">
+        <button type="button" role="radio" data-ed-big="false">一般</button>
+        <button type="button" role="radio" data-ed-big="true">加大</button>
+      </div>
+
+      <p class="field-label">要顯示的需求卡 <span class="need-count" id="edNeedCount"></span></p>
+      <div class="need-chips" id="edNeeds"></div>
+
+      <button class="btn btn-quiet btn-wide danger-text" type="button" id="edDelete">刪除這位長輩</button>
+    </div>
+    <button class="btn btn-primary btn-wide" type="button" id="edSave">儲存</button>
   </dialog>
 
   <!-- ============ Toast ============ -->
@@ -365,24 +465,57 @@ const tabs = [
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px;
     padding: max(10px, env(safe-area-inset-top)) var(--gutter) 10px;
     border-bottom: 2px solid var(--line);
   }
-  .brand {
-    font-size: 21px;
+  .elder-btn {
+    flex: 0 1 auto;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 12px 0 10px;
+    border-radius: var(--r-ctl);
+    border: 2px solid var(--line);
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 19px;
     font-weight: 700;
-    letter-spacing: 0.02em;
+  }
+  .elder-btn.has-elder {
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+  .elder-btn-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .elder-btn :global(svg) {
+    flex-shrink: 0;
+  }
+  .elder-note {
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    padding-top: 2px;
   }
   .topbar-actions {
     display: flex;
-    gap: 6px;
+    gap: 4px;
     align-items: center;
+    flex-shrink: 0;
   }
   .topbar-actions .btn-outline {
     min-height: 48px;
     font-size: 17px;
-    padding: 0 14px;
+    padding: 0 12px;
+    gap: 6px;
+    white-space: nowrap;
   }
 
   main {
@@ -449,13 +582,44 @@ const tabs = [
     flex-direction: column;
     padding: 12px var(--gutter) 8px;
   }
+  .board-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 48px;
+  }
   .board-status {
     display: flex;
     align-items: center;
     gap: 8px;
     font-size: 15px;
     color: var(--ink-soft);
-    min-height: 48px;
+  }
+  .board-size {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    margin-right: -8px;
+  }
+  .size-btn {
+    width: var(--tap);
+    padding: 0;
+    font-size: 20px;
+    color: var(--ink-soft);
+  }
+  .size-auto {
+    min-width: 64px;
+    padding: 0 8px;
+    font-size: 15px;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .size-auto.is-manual {
+    color: var(--ink);
+  }
+  .board-status[hidden] {
+    display: none;
   }
   .live-dot {
     width: 12px;
@@ -469,25 +633,20 @@ const tabs = [
       opacity: 0.35;
     }
   }
-  .board-size {
-    position: absolute;
-    top: 12px;
-    right: calc(var(--gutter) - 8px);
-    display: flex;
-  }
-  .board-size .btn {
-    font-size: 19px;
-    color: var(--ink-soft);
-  }
+  /* Column flex with auto margins: text is centred when it fits and scrolls
+     from the top when a manually chosen size makes it taller than the board. */
   .board-fit {
     flex: 1;
     min-height: 0;
     min-width: 0;
     width: 100%;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .board-fit > * {
+    margin-block: auto;
   }
   .board-text {
     font-family: var(--font-card);
@@ -973,6 +1132,34 @@ const tabs = [
     flex-direction: column;
     gap: 8px;
   }
+  .export {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid var(--line);
+  }
+  .export[hidden] {
+    display: none;
+  }
+  .export-row {
+    display: flex;
+    gap: 8px;
+  }
+  .export-row .btn {
+    flex: 1;
+    padding: 0 8px;
+    font-size: 17px;
+    white-space: nowrap;
+  }
+  .export-row .btn[hidden] {
+    display: none;
+  }
+  .export-note {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-faint);
+  }
   .log-empty {
     color: var(--ink-faint);
     font-size: 17px;
@@ -1106,6 +1293,27 @@ const tabs = [
     border-color: var(--on-ink);
     color: var(--on-ink);
     flex-shrink: 0;
+  }
+
+  /* ---------- Elder profile adjustments ---------- */
+  /* 手會抖: bigger, more widely spaced cards. */
+  :global(body.elder-big) .needs,
+  :global(body.elder-big) .pain-faces {
+    gap: 18px;
+  }
+  :global(body.elder-big) .card-need,
+  :global(body.elder-big) .pain-face {
+    min-height: 150px;
+  }
+  :global(body.elder-big) .quick {
+    gap: 14px;
+  }
+  :global(body.elder-big) .card-quick {
+    min-height: 92px;
+  }
+  /* 手會抖 or 失智: drop the small 0–10 exact score buttons. */
+  :global(body.elder-simple) .pain-exact {
+    display: none;
   }
 
   /* ---------- Larger screens (tablets) ---------- */

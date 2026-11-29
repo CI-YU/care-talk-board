@@ -489,8 +489,8 @@
     ],
     "rules": [
       {
-        "name": "The One Stock, One Meaning Rule",
-        "body": "A stock colour is chosen by what the card means (need, body, food, comfort, neutral), never to vary a grid. A new card takes the stock of its category; if it fits no category, it is yellow.",
+        "name": "The Elder Colour Rule",
+        "body": "On elder-facing cards, colour carries only meanings an elder already knows without learning: green 是, pink-red 不是, and the green-to-red pain ramp. All need cards are one yellow stock, and the icon and word tell them apart. Elders with dementia do not decode colour categories, and cataracts blur pink, green and orange. Category colours are allowed only on staff-facing phrase tags. A new elder-facing card is yellow unless it is a yes/no or a pain level.",
         "section": "colors"
       },
       {

@@ -1,5 +1,5 @@
 import { icon } from './icons';
-import { CATEGORIES, DEFAULT_PHRASES, PAIN_FACES, categoryById, painLabel, type Phrase, type Stock } from './data';
+import { CATEGORIES, CONDITIONS, CORE_NEEDS, DEFAULT_PHRASES, NEEDS, PAIN_FACES, type Condition, categoryById, painLabel, type Phrase, type Stock } from './data';
 
 /* ==========================================================================
    Storage
@@ -9,6 +9,7 @@ import { CATEGORIES, DEFAULT_PHRASES, PAIN_FACES, categoryById, painLabel, type 
 
 const KEYS = {
   settings: 'ctb.settings.v1',
+  elders: 'ctb.elders.v1',
   phrases: 'ctb.phrases.v1',
   visit: 'ctb.visit.v1',
 };
@@ -44,11 +45,13 @@ type Theme = 'black-yellow' | 'black-white' | 'white-black';
 
 interface Settings {
   theme: Theme;
-  /** Upper bound for the auto-fitted board text, in px. */
-  maxSize: number;
   rate: number;
   autoSpeak: boolean;
   haptics: boolean;
+  /** Wipe visit content after this many idle hours; 0 turns it off. */
+  autoClearHours: number;
+  /** Board text size in px chosen with A−/A+; null fills the board automatically. */
+  boardSize: number | null;
 }
 
 interface LogEntry {
@@ -61,22 +64,70 @@ interface LogEntry {
 interface Visit {
   board: string;
   log: LogEntry[];
+  /** Last time anything about this visit changed (ms). Drives auto-clear. */
+  last?: number;
+  /** The elder profile this visit is for, if one was chosen. */
+  elder?: string;
+}
+
+/**
+ * How to communicate with one elder. Holds a short name only (no full name,
+ * ID or address) and never any visit content.
+ */
+interface Elder {
+  id: string;
+  name: string;
+  note: string;
+  cond: Condition[];
+  theme?: Theme;
+  rate?: number;
+  autoSpeak?: boolean;
+  boardSize?: number | null;
+  startTab: 'speak' | 'respond';
+  big: boolean;
+  /** Need-card ids to show; null shows all. */
+  needs: string[] | null;
 }
 
 const settings: Settings = load(KEYS.settings, {
   theme: 'black-yellow',
-  maxSize: 150,
   rate: 0.9,
   autoSpeak: true,
   haptics: true,
+  autoClearHours: 4,
+  boardSize: null,
 } as Settings);
 
 const visit: Visit = load(KEYS.visit, { board: '', log: [] } as Visit);
 let phrases: Phrase[] = loadArray<Phrase>(KEYS.phrases) ?? DEFAULT_PHRASES.map((p) => ({ ...p }));
 
 const saveSettings = () => save(KEYS.settings, settings);
-const saveVisit = () => save(KEYS.visit, visit);
+const saveVisit = () => {
+  visit.last = Date.now();
+  save(KEYS.visit, visit);
+};
 const savePhrases = () => save(KEYS.phrases, phrases);
+let elders: Elder[] = loadArray<Elder>(KEYS.elders) ?? [];
+const saveElders = () => save(KEYS.elders, elders);
+const activeElder = () => elders.find((e) => e.id === visit.elder) ?? null;
+
+type PrefKey = 'theme' | 'rate' | 'autoSpeak' | 'boardSize';
+/** Communication preferences come from the active elder's profile, else the device settings. */
+function pref<K extends PrefKey>(k: K): Settings[K] {
+  const e = activeElder();
+  const v = e?.[k];
+  return (v === undefined ? settings[k] : v) as Settings[K];
+}
+function setPref<K extends PrefKey>(k: K, v: Settings[K]) {
+  const e = activeElder();
+  if (e) {
+    (e as any)[k] = v;
+    saveElders();
+  } else {
+    settings[k] = v;
+    saveSettings();
+  }
+}
 
 /* ==========================================================================
    Helpers
@@ -222,7 +273,7 @@ function speak(text: string) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = voice?.lang ?? 'zh-TW';
   if (voice) u.voice = voice;
-  u.rate = settings.rate;
+  u.rate = pref('rate');
   // Pause dictation while speaking so the app does not transcribe its own voice.
   const resume = pauseDictation();
   u.onend = u.onerror = () => resume();
@@ -272,13 +323,88 @@ function renderLog() {
 
 $('openLog').addEventListener('click', () => {
   renderLog();
+  renderExportState();
   $<HTMLDialogElement>('logSheet').showModal();
+});
+
+/* ---------- Export ---------- */
+
+function logAsText() {
+  const first = visit.log[0]?.t ?? Date.now();
+  const date = new Date(first).toLocaleDateString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit' });
+  const lines = visit.log.map((e) => {
+    const who = e.who === 'elder' ? '長輩' : '家訪員';
+    return `${timeLabel(e.t)} ${who}：${e.text.replace(/\n+/g, ' ')}`;
+  });
+  return [`長輩溝通板 家訪紀錄`, `日期：${date}`, '', ...lines].join('\n');
+}
+
+function fileName() {
+  const d = new Date(visit.log[0]?.t ?? Date.now());
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `家訪紀錄-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.txt`;
+}
+
+function renderExportState() {
+  const empty = visit.log.length === 0;
+  document.querySelectorAll<HTMLButtonElement>('[data-export]').forEach((b) => (b.disabled = empty));
+  $('exportShare').hidden = typeof navigator.share !== 'function';
+  $('exportActions').hidden = empty;
+}
+
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Older browsers or non-secure pages: fall back to a hidden textarea.
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  }
+}
+
+$('exportCopy').addEventListener('click', async () => {
+  const ok = await copyText(logAsText());
+  toast(ok ? '已複製紀錄，可以貼到家訪紀錄或訊息裡' : '沒辦法複製，請改用「存成檔案」');
+  buzz();
+});
+
+$('exportShare').addEventListener('click', async () => {
+  try {
+    await navigator.share({ title: '家訪紀錄', text: logAsText() });
+  } catch {
+    /* the user cancelled the share sheet */
+  }
+});
+
+$('exportFile').addEventListener('click', () => {
+  const blob = new Blob([logAsText()], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName();
+  document.body.append(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('已存成文字檔');
+  buzz();
 });
 
 /* ==========================================================================
    Board (說給他看)
    ========================================================================== */
 
+/** The board always fills its space: text grows to the largest size that fits, up to this cap. */
+const BOARD_MAX = 240;
 const boardText = $('boardText');
 const boardFit = $('boardFit');
 
@@ -292,22 +418,58 @@ function setBoard(text: string, interim = false) {
   const empty = !text.trim();
   boardText.hidden = empty;
   $('boardEmpty').hidden = !empty;
-  if (!empty) fitText(boardText, boardFit, settings.maxSize);
+  if (!empty) sizeBoard();
 }
 
+/**
+ * Sizes the board text. In automatic mode it is the largest size that fits.
+ * A−/A+ switch to a fixed size; if that is taller than the board, it scrolls.
+ */
+function sizeBoard() {
+  const manual = pref('boardSize');
+  if (manual) {
+    boardText.style.whiteSpace = '';
+    boardText.style.fontSize = `${manual}px`;
+  } else if (boardText.textContent) {
+    fitText(boardText, boardFit, BOARD_MAX);
+  }
+  const auto = $('sizeAuto');
+  auto.textContent = manual ? `${manual}` : '自動';
+  auto.classList.toggle('is-manual', Boolean(manual));
+  auto.setAttribute('aria-label', manual ? `字體大小 ${manual}，按一下恢復自動填滿` : '字體大小：自動填滿');
+  $<HTMLButtonElement>('sizeUp').disabled = Boolean(manual && manual >= SIZE_MAX);
+  $<HTMLButtonElement>('sizeDown').disabled = Boolean(manual && manual <= SIZE_MIN);
+}
+
+const SIZE_MIN = 32;
+const SIZE_MAX = 320;
+const SIZE_STEP = 16;
+
+function stepSize(dir: 1 | -1) {
+  // Start from what is on screen now, so the first tap is always a visible change.
+  const current = pref('boardSize') ?? (parseFloat(getComputedStyle(boardText).fontSize) || 96);
+  const next = Math.max(SIZE_MIN, Math.min(SIZE_MAX, Math.round(current / SIZE_STEP) * SIZE_STEP + dir * SIZE_STEP));
+  setPref('boardSize', next);
+  sizeBoard();
+  boardFit.scrollTop = 0;
+  buzz();
+}
+
+$('sizeUp').addEventListener('click', () => stepSize(1));
+$('sizeDown').addEventListener('click', () => stepSize(-1));
+$('sizeAuto').addEventListener('click', () => {
+  if (!pref('boardSize')) return;
+  setPref('boardSize', null);
+  sizeBoard();
+  toast('字體大小恢復成自動填滿');
+  buzz();
+});
+
 new ResizeObserver(() => {
-  if (boardText.textContent) fitText(boardText, boardFit, settings.maxSize);
+  if (boardText.textContent) sizeBoard();
 }).observe(boardFit);
 
-document.querySelectorAll<HTMLButtonElement>('[data-size]').forEach((b) =>
-  b.addEventListener('click', () => {
-    const step = Number(b.dataset.size) * 20;
-    settings.maxSize = Math.max(60, Math.min(260, settings.maxSize + step));
-    saveSettings();
-    setBoard(boardText.textContent ?? '', boardText.classList.contains('is-interim'));
-    buzz();
-  }),
-);
+
 
 const typeInput = $<HTMLTextAreaElement>('typeInput');
 
@@ -355,7 +517,7 @@ $('holdBoardBtn').addEventListener('click', () => {
     toast('先說話或打字，再放大給長輩看');
     return;
   }
-  holdUp({ text, who: '家訪員說', stock: null });
+  holdUp({ text, who: '', stock: null });
 });
 
 $('clearBoardBtn').addEventListener('click', () => {
@@ -386,8 +548,7 @@ function setDictateUI(on: boolean) {
   btn.setAttribute('aria-pressed', String(on));
   btn.classList.toggle('is-on', on);
   btn.innerHTML = `${icon(on ? 'mic-off' : 'mic', 26)}<span id="dictateLabel">${on ? '停止聽寫' : '開始聽寫'}</span>`;
-  $('liveDot').hidden = !on;
-  $('boardStatus').textContent = on ? '正在聽…說完會自動顯示' : '家訪員說';
+  $('boardStatus').hidden = !on;
 }
 
 function startRec() {
@@ -515,6 +676,7 @@ function holdUp(o: HoldOpts) {
   card.classList.toggle('is-board', !o.stock);
   card.style.setProperty('--stock', o.stock ? (o.stock.startsWith('#') ? o.stock : `var(--stock-${o.stock})`) : 'var(--ground)');
   $('holdupWho').textContent = o.who;
+  $('holdupWho').hidden = !o.who;
   $('holdupIcon').innerHTML = o.iconSvg ?? '';
   const t = $('holdupText');
   t.textContent = o.text;
@@ -582,7 +744,7 @@ document.addEventListener('keydown', (e) => {
 function elderSays(text: string, stock: Stock | string, iconSvg?: string, logText = text) {
   addLog('elder', logText);
   holdUp({ text, who: '長輩說', stock, iconSvg });
-  if (settings.autoSpeak) speak(text);
+  if (pref('autoSpeak')) speak(text);
 }
 
 // Sub-tabs inside 長輩回應
@@ -812,7 +974,7 @@ const catIcon: Record<string, string> = {
 function renderFilter() {
   const wrap = $('phraseFilter');
   wrap.innerHTML = '';
-  const used = new Set(phrases.map((p) => p.cat));
+  const used = new Set(visiblePhrases().map((p) => p.cat));
   const all = [{ id: 'all', label: '全部' }, ...CATEGORIES.filter((c) => used.has(c.id))];
   for (const c of all) {
     const b = document.createElement('button');
@@ -833,7 +995,7 @@ function renderFilter() {
 function renderPhrases() {
   const list = $('phraseList');
   list.innerHTML = '';
-  const shown = phrases.filter((p) => filter === 'all' || p.cat === filter);
+  const shown = visiblePhrases().filter((p) => filter === 'all' || p.cat === filter);
   if (!shown.length) {
     const li = document.createElement('li');
     li.className = 'phrase-empty';
@@ -848,8 +1010,11 @@ function renderPhrases() {
     const main = document.createElement('button');
     main.type = 'button';
     main.className = 'phrase';
-    main.innerHTML = `<span class="phrase-icon stock-${cat.stock}">${icon(p.icon, 26)}</span><span class="phrase-text"></span><span class="phrase-cat">${cat.label}</span>`;
+    main.innerHTML = `<span class="phrase-icon stock-${cat.stock}">${icon(p.icon, 26)}</span><span class="phrase-text"></span><span class="phrase-cat"></span>`;
     main.querySelector('.phrase-text')!.textContent = p.text;
+    const tag = main.querySelector('.phrase-cat')!;
+    tag.textContent = p.elder ? `${activeElder()?.name ?? ''}專用` : cat.label;
+    if (p.elder) tag.classList.add('is-own');
     main.addEventListener('click', () => usePhrase(p));
     li.append(main);
 
@@ -868,6 +1033,14 @@ function renderPhrases() {
   }
 }
 
+/** Shared phrases plus the active elder's own; other elders' phrases stay hidden. */
+function visiblePhrases() {
+  const id = visit.elder;
+  const own = phrases.filter((p) => p.elder && p.elder === id);
+  const shared = phrases.filter((p) => !p.elder);
+  return [...own, ...shared];
+}
+
 function toolBtn(name: string, label: string, disabled: boolean, fn: () => void, extra = '') {
   const b = document.createElement('button');
   b.type = 'button';
@@ -883,7 +1056,7 @@ function usePhrase(p: Phrase) {
   setBoard(p.text);
   addLog('staff', p.text);
   switchTab('speak');
-  if (settings.autoSpeak) speak(p.text);
+  if (pref('autoSpeak')) speak(p.text);
   buzz();
 }
 
@@ -928,9 +1101,9 @@ function renderRestore() {
   b.className = 'btn btn-quiet restore';
   b.textContent = '恢復成原本的常用語';
   b.addEventListener('click', async () => {
-    const ok = await confirmAction('恢復成原本的常用語？', '你新增或修改的句子都會不見，原本內建的句子會回來。', '恢復');
+    const ok = await confirmAction('恢復成原本的常用語？', '你新增或修改的共用句子都會不見，原本內建的句子會回來。每位長輩專用的句子會保留。', '恢復');
     if (!ok) return;
-    phrases = DEFAULT_PHRASES.map((p) => ({ ...p }));
+    phrases = [...phrases.filter((p) => p.elder), ...DEFAULT_PHRASES.map((p) => ({ ...p }))];
     savePhrases();
     renderFilter();
     renderPhrases();
@@ -964,6 +1137,12 @@ function renderCatPick() {
 
 $('phraseAdd').addEventListener('click', () => {
   renderCatPick();
+  const e = activeElder();
+  $('addOwnRow').hidden = !e;
+  if (e) {
+    $('addOwnName').textContent = e.name;
+    $<HTMLInputElement>('addOwn').checked = true;
+  }
   const t = $<HTMLTextAreaElement>('addText');
   t.value = '';
   $<HTMLDialogElement>('addDialog').showModal();
@@ -978,7 +1157,8 @@ $('addForm').addEventListener('submit', (e) => {
     t.focus();
     return;
   }
-  phrases.unshift({ id: uid(), text, cat: addCat, icon: catIcon[addCat] ?? 'hand', custom: true });
+  const own = activeElder() && $<HTMLInputElement>('addOwn').checked ? visit.elder : undefined;
+  phrases.unshift({ id: uid(), text, cat: addCat, icon: catIcon[addCat] ?? 'hand', custom: true, elder: own });
   savePhrases();
   filter = 'all';
   renderFilter();
@@ -1019,17 +1199,22 @@ tabs.forEach((t, i) => {
    ========================================================================== */
 
 function applyTheme() {
-  document.documentElement.dataset.theme = settings.theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', settings.theme === 'white-black' ? '#ffffff' : '#0b0b0a');
-  document.querySelectorAll('[data-theme-pick]').forEach((b) => b.setAttribute('aria-checked', String(b.getAttribute('data-theme-pick') === settings.theme)));
+  const theme = pref('theme');
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'white-black' ? '#ffffff' : '#0b0b0a');
+  document.querySelectorAll('[data-theme-pick]').forEach((b) => b.setAttribute('aria-checked', String(b.getAttribute('data-theme-pick') === theme)));
   redraw();
 }
 
 function renderSettings() {
   applyTheme();
-  document.querySelectorAll('[data-rate]').forEach((b) => b.setAttribute('aria-checked', String(Number(b.getAttribute('data-rate')) === settings.rate)));
-  $<HTMLInputElement>('autoSpeak').checked = settings.autoSpeak;
+  document.querySelectorAll('[data-rate]').forEach((b) => b.setAttribute('aria-checked', String(Number(b.getAttribute('data-rate')) === pref('rate'))));
+  $<HTMLInputElement>('autoSpeak').checked = pref('autoSpeak');
+  const e = activeElder();
+  $('settingsScope').textContent = e ? `配色、唸出來的速度和自動唸出來，會記在「${e.name}」的資料裡。` : '';
+  $('settingsScope').hidden = !e;
   $<HTMLInputElement>('haptics').checked = settings.haptics;
+  document.querySelectorAll('[data-autoclear]').forEach((b) => b.setAttribute('aria-checked', String(Number(b.getAttribute('data-autoclear')) === settings.autoClearHours)));
   updateSpeechNote();
 }
 
@@ -1050,8 +1235,7 @@ $('openSettings').addEventListener('click', () => {
 
 document.querySelectorAll<HTMLButtonElement>('[data-theme-pick]').forEach((b) =>
   b.addEventListener('click', () => {
-    settings.theme = b.dataset.themePick as Theme;
-    saveSettings();
+    setPref('theme', b.dataset.themePick as Theme);
     applyTheme();
     buzz();
   }),
@@ -1059,22 +1243,29 @@ document.querySelectorAll<HTMLButtonElement>('[data-theme-pick]').forEach((b) =>
 
 document.querySelectorAll<HTMLButtonElement>('[data-rate]').forEach((b) =>
   b.addEventListener('click', () => {
-    settings.rate = Number(b.dataset.rate);
-    saveSettings();
+    setPref('rate', Number(b.dataset.rate));
     renderSettings();
     speak('這是唸出來的速度');
   }),
 );
 
 $('autoSpeak').addEventListener('change', (e) => {
-  settings.autoSpeak = (e.target as HTMLInputElement).checked;
-  saveSettings();
+  setPref('autoSpeak', (e.target as HTMLInputElement).checked);
 });
 
 $('haptics').addEventListener('change', (e) => {
   settings.haptics = (e.target as HTMLInputElement).checked;
   saveSettings();
 });
+
+document.querySelectorAll<HTMLButtonElement>('[data-autoclear]').forEach((b) =>
+  b.addEventListener('click', () => {
+    settings.autoClearHours = Number(b.dataset.autoclear);
+    saveSettings();
+    renderSettings();
+    buzz();
+  }),
+);
 
 /* ==========================================================================
    End visit: wipe patient content, with a short undo window
@@ -1083,30 +1274,21 @@ $('haptics').addEventListener('change', (e) => {
 $('endVisit').addEventListener('click', async () => {
   const ok = await confirmAction(
     '結束這次家訪？',
-    '會清除畫面上的字、對話紀錄、長輩的回應和手寫內容。常用語和設定會保留。',
+    '會清除畫面上的字、對話紀錄、長輩的回應和手寫內容。長輩的資料、常用語和設定會保留。',
     '結束並清除',
   );
   if (!ok) return;
-  const snap = { board: visit.board, log: [...visit.log], strokes, picked: new Map(picked) };
-  if (wantListening) $('dictateBtn').click();
-  speechSynthesis?.cancel();
-  visit.board = '';
-  visit.log = [];
-  saveVisit();
-  strokes = [];
-  redraw();
-  clearPicked();
-  setBoard('');
-  typeInput.value = '';
-  renderLogCount();
-  switchTab('speak');
+  const snap = { board: visit.board, log: [...visit.log], strokes, picked: new Map(picked), elder: visit.elder };
+  wipeVisit();
   buzz(40);
   toast(
     '已清除這次家訪的內容',
     () => {
       visit.board = snap.board;
       visit.log = snap.log;
+      visit.elder = snap.elder;
       saveVisit();
+      applyElder();
       strokes = snap.strokes;
       redraw();
       snap.picked.forEach((label, id) => {
@@ -1122,6 +1304,306 @@ $('endVisit').addEventListener('click', async () => {
 });
 
 /* ==========================================================================
+   Elder profiles
+   ========================================================================== */
+
+/** Applies the active elder's profile (or the device defaults) to the whole app. */
+function applyElder() {
+  const e = activeElder();
+  // Header
+  $('elderName').textContent = e ? e.name : '選擇長輩';
+  $('elderBtn').classList.toggle('has-elder', Boolean(e));
+  const note = $('elderNote');
+  note.textContent = e?.note ? `${e.name}：${e.note}` : '';
+  note.hidden = !e?.note;
+  // Cards
+  const show = e?.needs ? new Set(e.needs) : null;
+  document.querySelectorAll<HTMLElement>('[data-need]').forEach((c) => (c.hidden = Boolean(show && !show.has(c.dataset.need!))));
+  // The 是不是 wall shows the first six visible needs only.
+  let n = 0;
+  document.querySelectorAll<HTMLElement>('.needs-wall [data-need]').forEach((c) => {
+    if (c.hidden) return;
+    if (++n > 6) c.hidden = true;
+  });
+  document.body.classList.toggle('elder-big', Boolean(e?.big));
+  document.body.classList.toggle('elder-simple', Boolean(e?.big || e?.cond.includes('dementia')));
+  applyTheme();
+  sizeBoard();
+  if (!editing) {
+    filter = 'all';
+  }
+  renderFilter();
+  renderPhrases();
+}
+
+/** Derives the profile's settings from its conditions. Manual tweaks afterwards stay until conditions change. */
+function applyConditions(e: Elder) {
+  const has = (c: Condition) => e.cond.includes(c);
+  e.startTab = has('speech') ? 'respond' : 'speak';
+  e.autoSpeak = has('vision') ? true : undefined;
+  e.rate = has('vision') ? 0.7 : undefined;
+  e.big = has('tremor');
+  e.needs = has('dementia') ? [...CORE_NEEDS] : null;
+}
+
+function condSummary(e: Elder) {
+  return e.cond.map((c) => CONDITIONS.find((x) => x.id === c)?.label).filter(Boolean).join('、');
+}
+
+async function startWithElder(id: string | undefined) {
+  if (id === visit.elder) {
+    $<HTMLDialogElement>('eldersSheet').close();
+    return;
+  }
+  const hadContent = Boolean(visit.board || visit.log.length || strokes.length || picked.size);
+  if (hadContent) {
+    const ok = await confirmAction('換一位長輩？', '畫面上的字、對話紀錄、長輩的回應和手寫內容會清除。', '換長輩並清除');
+    if (!ok) return;
+  }
+  $<HTMLDialogElement>('eldersSheet').close();
+  const keepElder = id;
+  wipeVisit();
+  visit.elder = keepElder;
+  saveVisit();
+  applyElder();
+  const e = activeElder();
+  if (e) {
+    switchTab(e.startTab);
+    toast(`開始和「${e.name}」家訪`);
+  }
+  buzz(20);
+}
+
+function renderElders() {
+  const list = $('elderList');
+  list.innerHTML = '';
+  $('elderEmpty').hidden = elders.length > 0;
+  for (const e of elders) {
+    const li = document.createElement('li');
+    li.className = 'elder-row';
+    const main = document.createElement('button');
+    main.type = 'button';
+    main.className = 'elder-pick';
+    main.setAttribute('aria-current', String(e.id === visit.elder));
+    main.innerHTML = '<span class="elder-pick-name"></span><span class="elder-pick-meta"></span>';
+    main.querySelector('.elder-pick-name')!.textContent = e.name;
+    main.querySelector('.elder-pick-meta')!.textContent = [condSummary(e), e.note].filter(Boolean).join('・') || '沒有填狀況';
+    main.addEventListener('click', () => startWithElder(e.id));
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'btn btn-icon elder-edit';
+    edit.innerHTML = icon('pencil', 22);
+    edit.setAttribute('aria-label', `編輯「${e.name}」`);
+    edit.addEventListener('click', () => openEditor(e.id));
+    li.append(main, edit);
+    list.append(li);
+  }
+  $('elderNone').hidden = !visit.elder;
+}
+
+$('elderBtn').addEventListener('click', () => {
+  renderElders();
+  $<HTMLDialogElement>('eldersSheet').showModal();
+});
+$('elderNone').addEventListener('click', () => startWithElder(undefined));
+$('elderAdd').addEventListener('click', () => openEditor(null));
+
+/* ---------- Editor ---------- */
+
+let draft: Elder | null = null;
+let draftIsNew = false;
+
+function blankElder(): Elder {
+  return { id: uid(), name: '', note: '', cond: [], startTab: 'speak', big: false, needs: null };
+}
+
+function openEditor(id: string | null) {
+  const found = id ? elders.find((e) => e.id === id) : null;
+  draftIsNew = !found;
+  draft = found ? JSON.parse(JSON.stringify(found)) : blankElder();
+  $('editorTitle').textContent = draftIsNew ? '新增長輩' : '編輯長輩資料';
+  $<HTMLInputElement>('edName').value = draft!.name;
+  $<HTMLInputElement>('edNote').value = draft!.note;
+  $('edDelete').hidden = draftIsNew;
+  renderEditor();
+  $<HTMLDialogElement>('editorSheet').showModal();
+  if (draftIsNew) $('edName').focus();
+}
+
+function renderEditor() {
+  if (!draft) return;
+  const d = draft;
+  // Conditions
+  const cw = $('edConds');
+  cw.innerHTML = '';
+  for (const c of CONDITIONS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cond';
+    b.setAttribute('aria-pressed', String(d.cond.includes(c.id)));
+    b.innerHTML = `<span class="cond-box">${icon('check', 20, 3)}</span><span class="cond-label"></span><span class="cond-effect"></span>`;
+    b.querySelector('.cond-label')!.textContent = c.label;
+    b.querySelector('.cond-effect')!.textContent = c.effect;
+    b.addEventListener('click', () => {
+      d.cond = d.cond.includes(c.id) ? d.cond.filter((x) => x !== c.id) : [...d.cond, c.id];
+      applyConditions(d);
+      renderEditor();
+      buzz();
+    });
+    cw.append(b);
+  }
+  // Fine-tuning
+  const set = (sel: string, attr: string, val: string) =>
+    document.querySelectorAll(`#editorSheet [${sel}]`).forEach((x) => x.setAttribute('aria-checked', String(x.getAttribute(attr) === val)));
+  set('data-ed-start', 'data-ed-start', d.startTab);
+  set('data-ed-speak', 'data-ed-speak', d.autoSpeak === undefined ? 'default' : String(d.autoSpeak));
+  set('data-ed-big', 'data-ed-big', String(d.big));
+  // Needs
+  const nw = $('edNeeds');
+  nw.innerHTML = '';
+  for (const n of NEEDS) {
+    const on = !d.needs || d.needs.includes(n.id);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip need-chip';
+    b.setAttribute('aria-pressed', String(on));
+    b.innerHTML = `${icon(n.icon, 20)}<span></span>`;
+    b.querySelector('span')!.textContent = n.text;
+    b.addEventListener('click', () => {
+      const cur = d.needs ?? NEEDS.map((x) => x.id);
+      const next = cur.includes(n.id) ? cur.filter((x) => x !== n.id) : NEEDS.map((x) => x.id).filter((x) => x === n.id || cur.includes(x));
+      d.needs = next.length === NEEDS.length ? null : next;
+      if (d.needs && d.needs.length === 0) d.needs = [n.id]; // keep at least one card
+      renderEditor();
+    });
+    nw.append(b);
+  }
+  $('edNeedCount').textContent = `顯示 ${d.needs ? d.needs.length : NEEDS.length} / ${NEEDS.length} 張`;
+}
+
+document.querySelectorAll<HTMLButtonElement>('[data-ed-start]').forEach((b) =>
+  b.addEventListener('click', () => {
+    if (!draft) return;
+    draft.startTab = b.dataset.edStart as Elder['startTab'];
+    renderEditor();
+  }),
+);
+document.querySelectorAll<HTMLButtonElement>('[data-ed-speak]').forEach((b) =>
+  b.addEventListener('click', () => {
+    if (!draft) return;
+    const v = b.dataset.edSpeak;
+    draft.autoSpeak = v === 'default' ? undefined : v === 'true';
+    renderEditor();
+  }),
+);
+document.querySelectorAll<HTMLButtonElement>('[data-ed-big]').forEach((b) =>
+  b.addEventListener('click', () => {
+    if (!draft) return;
+    draft.big = b.dataset.edBig === 'true';
+    renderEditor();
+  }),
+);
+
+$('edSave').addEventListener('click', () => {
+  if (!draft) return;
+  const name = $<HTMLInputElement>('edName').value.trim();
+  if (!name) {
+    $('edName').focus();
+    toast('請先填長輩的稱呼');
+    return;
+  }
+  draft.name = name;
+  draft.note = $<HTMLInputElement>('edNote').value.trim();
+  const i = elders.findIndex((e) => e.id === draft!.id);
+  if (i >= 0) elders[i] = draft;
+  else elders.unshift(draft);
+  saveElders();
+  $<HTMLDialogElement>('editorSheet').close();
+  const wasNew = draftIsNew;
+  const id = draft.id;
+  draft = null;
+  if (wasNew) {
+    startWithElder(id);
+  } else {
+    applyElder();
+    renderElders();
+    toast('已儲存長輩資料');
+  }
+});
+
+$('edDelete').addEventListener('click', async () => {
+  if (!draft) return;
+  const e = draft;
+  const ok = await confirmAction(`刪除「${e.name}」？`, '這位長輩的設定和專用常用語都會刪掉，不能復原。', '刪除');
+  if (!ok) return;
+  elders = elders.filter((x) => x.id !== e.id);
+  phrases = phrases.filter((p) => p.elder !== e.id);
+  saveElders();
+  savePhrases();
+  $<HTMLDialogElement>('editorSheet').close();
+  draft = null;
+  if (visit.elder === e.id) {
+    visit.elder = undefined;
+    saveVisit();
+  }
+  applyElder();
+  renderElders();
+  toast(`已刪除「${e.name}」`);
+});
+
+/** Clears everything about the current patient. Settings and phrases stay. */
+function wipeVisit() {
+  if (wantListening) $('dictateBtn').click();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  visit.board = '';
+  visit.log = [];
+  visit.elder = undefined;
+  saveVisit();
+  strokes = [];
+  redraw();
+  clearPicked();
+  setBoard('');
+  typeInput.value = '';
+  renderLogCount();
+  if (!holdup.hidden) putDown();
+  applyElder();
+  switchTab('speak');
+}
+
+/* ==========================================================================
+   Auto-clear: if staff forget 結束家訪, idle visit content is wiped
+   ========================================================================== */
+
+function hasVisitContent() {
+  return Boolean(visit.board || visit.log.length || strokes.length || picked.size || typeInput.value || visit.elder);
+}
+
+function checkAutoClear() {
+  const hours = settings.autoClearHours;
+  if (!hours || !visit.last || !hasVisitContent()) return;
+  if (Date.now() - visit.last < hours * 3600_000) return;
+  wipeVisit();
+  // No undo here on purpose: the point is that old patient data is gone.
+  toast(`超過 ${hours} 小時沒有使用，已自動清除上次家訪的內容`, undefined);
+}
+
+// Activity that is not saved to storage still counts as use.
+['pointerdown', 'keydown'].forEach((ev) =>
+  document.addEventListener(ev, () => {
+    if (hasVisitContent()) visit.last = Date.now();
+  }, { passive: true }),
+);
+// Persist the timestamp when the page is hidden, so a closed tab is measured correctly.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    if (visit.last) save(KEYS.visit, visit);
+  } else {
+    checkAutoClear();
+  }
+});
+window.setInterval(checkAutoClear, 60_000);
+
+/* ==========================================================================
    Boot
    ========================================================================== */
 
@@ -1129,6 +1611,9 @@ renderSettings();
 renderFilter();
 renderPhrases();
 renderLogCount();
+// Check before restoring the board: restoring saves the visit and would reset its idle clock.
+checkAutoClear();
+applyElder();
 setBoard(visit.board);
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

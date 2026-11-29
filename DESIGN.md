@@ -204,10 +204,10 @@ A near-black stall, yellow marker lettering, and five fluorescent card stocks wi
 
 ### Secondary: Card Stock
 Each stock is a meaning, not a palette slot. Card ink is always `card-ink` (near-black), never white.
-- **Fluorescent Yellow** (`stock-yellow`): Needs (water, cold, hot, cleaning). The default stock when nothing else is given.
-- **Fluorescent Pink** (`stock-pink`): The body (toilet, lying down, sleep, feeling unwell), the "不是" answer, the selected region on the body map, and the elder's rows in the visit log.
-- **Fluorescent Green** (`stock-green`): Food and medicine, walking, and the "是" answer.
-- **Fluorescent Orange** (`stock-orange`): Comfort and contact (family, phone, too noisy, can't see) and the calming-phrase category.
+- **Fluorescent Yellow** (`stock-yellow`): Every need card (我想要), whatever its subject. The default stock when nothing else is given.
+- **Fluorescent Pink** (`stock-pink`): The "不是" answer, the selected region on the body map and its held-up card, the elder's rows in the visit log, and the staff-facing 身體 phrase tag.
+- **Fluorescent Green** (`stock-green`): The "是" answer, and the staff-facing 飲食/用藥 phrase tags.
+- **Fluorescent Orange** (`stock-orange`): The staff-facing 安撫 phrase tag only.
 - **Card White** (`stock-white`): Greetings and neutral quick answers when held up.
 
 ### Tertiary: Signal
@@ -239,7 +239,7 @@ The theme swaps only the stall tokens. Card stock and card ink do not change.
 | card edge | none | none | 2px #0b0b0a |
 
 ### Named Rules
-**The One Stock, One Meaning Rule.** A stock colour is chosen by what the card means (need, body, food, comfort, neutral), never to vary a grid. A new card takes the stock of its category; if it fits no category, it is yellow.
+**The Elder Colour Rule.** On elder-facing cards, colour carries only meanings an elder already knows without learning: green 是, pink-red 不是, and the green-to-red pain ramp. All need cards are one yellow stock, and the icon and word tell them apart. Elders with dementia do not decode colour categories, and cataracts blur pink, green and orange. Category colours are allowed only on staff-facing phrase tags. A new elder-facing card is yellow unless it is a yes/no or a pain level.
 
 **The Black Ink Rule.** Text and icons on card stock are always `card-ink`. Card stock never carries white or yellow lettering.
 
@@ -346,10 +346,14 @@ Front and back figures of simple ellipses and rounded rects. Unselected regions 
 ### Sheets and Toast
 Bottom sheets are native dialogs, 560px max, 20px radius, `surface` fill, 2px `line` border, rising 24px over 260ms. The toast is an `ink` pill-ish bar (16px radius) above the tab bar with an outline undo button.
 
+### Elder Profile
+
+The header's left control is the elder picker: a 48px outlined chip with a people icon and the elder's short name, truncated with an ellipsis. With no elder chosen it reads 選擇長輩 in `ink-soft` on a `line` border; once an elder is active the text and border turn `ink`. The profile note sits at the top of the board as one 16px `ink-soft` line. The picker sheet lists elders as 72px rows in Huninn at 24px, with a one-line summary in `ink-faint` and a separate edit button. The editor uses full-width condition rows: a 32px check box plus the condition, and its effect on screen in `ink-faint` underneath, so staff see what a tick will change before they tick it. Conditions only set defaults; the fine-tuning controls below them stay editable. A profile changes layout through two body classes: `elder-big` (150px cards, 18px gaps) and `elder-simple` (hides the 0–10 exact-score row). It never adds new colours.
+
 ## Do's and Don'ts
 
 ### Do:
-- **Do** pick a card's stock by its meaning: yellow needs, pink body and 不是, green food/medicine and 是, orange comfort, white neutral.
+- **Do** keep elder-facing cards yellow; reserve green for 是, pink for 不是 and the selected body region, and the ramp for pain.
 - **Do** set everything the elder reads in Huninn 400 and every staff control in Noto Sans TC 700.
 - **Do** keep every target at 48px or more, with 56px as the default and 64-68px for primary and elder-facing actions.
 - **Do** tilt card stock between -0.5° and 0.45° and keep chrome square.
