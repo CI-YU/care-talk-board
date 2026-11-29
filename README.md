@@ -44,7 +44,7 @@ BASE_PATH=/care-talk-board/ npm run build
 
 ### 部署到 GitHub Pages
 
-`.github/workflows/deploy.yml` 會在每次推送到 `main` 時自動建置並發布，網址是 `https://<帳號>.github.io/<repo 名稱>/`。第一次要在 GitHub repo 的 **Settings → Pages → Source** 選 **GitHub Actions**。
+`.github/workflows/deploy.yml` 會在每次推送到 `main` 時自動建置並發布到 **https://care.ci-yu.top/**（網域寫在 `public/CNAME`）。第一次要在 GitHub repo 的 **Settings → Pages**：Source 選 **GitHub Actions**，Custom domain 填 `care.ci-yu.top`；DNS 要加一筆 CNAME：`care` → `ci-yu.github.io`。
 
 ## 已知限制
 
