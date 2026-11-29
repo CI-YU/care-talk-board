@@ -109,7 +109,12 @@ const saveVisit = () => {
 const savePhrases = () => save(KEYS.phrases, phrases);
 let elders: Elder[] = loadArray<Elder>(KEYS.elders) ?? [];
 const saveElders = () => save(KEYS.elders, elders);
-const activeElder = () => elders.find((e) => e.id === visit.elder) ?? null;
+/**
+ * Elder profiles are hidden for now (field feedback: not needed yet). The code
+ * and any saved profiles stay; set this to true to bring the 選擇長輩 button back.
+ */
+const ENABLE_ELDERS = false;
+const activeElder = () => (ENABLE_ELDERS ? (elders.find((e) => e.id === visit.elder) ?? null) : null);
 
 type PrefKey = 'theme' | 'rate' | 'autoSpeak' | 'boardSize';
 /** Communication preferences come from the active elder's profile, else the device settings. */
@@ -1010,7 +1015,7 @@ function renderPhrases() {
 
 /** Shared phrases plus the active elder's own; other elders' phrases stay hidden. */
 function visiblePhrases() {
-  const id = visit.elder;
+  const id = activeElder()?.id;
   const own = phrases.filter((p) => p.elder && p.elder === id);
   const shared = phrases.filter((p) => !p.elder);
   return [...own, ...shared];
@@ -1285,7 +1290,9 @@ $('endVisit').addEventListener('click', async () => {
 /** Applies the active elder's profile (or the device defaults) to the whole app. */
 function applyElder() {
   const e = activeElder();
-  // Header
+  // Header: with profiles turned off, the app name takes the picker's place.
+  $('elderBtn').hidden = !ENABLE_ELDERS;
+  $('brand').classList.toggle('sr-only', ENABLE_ELDERS);
   $('elderName').textContent = e ? e.name : '選擇長輩';
   $('elderBtn').classList.toggle('has-elder', Boolean(e));
   const note = $('elderNote');

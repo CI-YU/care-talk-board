@@ -40,7 +40,7 @@ const tabs = [
 
 <Base title="長輩溝通板">
   <header class="topbar">
-    <h1 class="sr-only">長輩溝通板</h1>
+    <h1 class="brand" id="brand">長輩溝通板</h1>
     <button class="elder-btn" type="button" id="elderBtn" aria-haspopup="dialog">
       <Fragment set:html={icon('users', 24)} />
       <span class="elder-btn-name" id="elderName">選擇長輩</span>
@@ -468,6 +468,12 @@ const tabs = [
     gap: 8px;
     padding: max(10px, env(safe-area-inset-top)) var(--gutter) 10px;
     border-bottom: 2px solid var(--line);
+  }
+  .brand {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
   }
   .elder-btn {
     flex: 0 1 auto;
