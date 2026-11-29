@@ -1,0 +1,38 @@
+---
+import '@fontsource/huninn/400.css';
+import '@fontsource/noto-sans-tc/chinese-traditional-700.css';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
+---
+
+<!doctype html>
+<html lang="zh-Hant-TW" data-theme="black-yellow">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Pinch zoom stays enabled on purpose: low-vision users need it. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0b0a" />
+    <meta name="description" content="長照家訪用的溝通板：語音轉大字、唸出文字，讓長輩用「是／不是」、疼痛量表、人體圖和需求卡回應。" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="長輩溝通板" />
+    <link rel="icon" type="image/svg+xml" href={`${base}icon.svg`} />
+    <link rel="apple-touch-icon" href={`${base}icon-192.png`} />
+    <link rel="manifest" href={`${base}manifest.webmanifest`} />
+    <title>{title}</title>
+    <script is:inline>
+      // Apply the saved theme before first paint so there is no flash.
+      try {
+        const s = JSON.parse(localStorage.getItem('ctb.settings.v1') || '{}');
+        if (s.theme) document.documentElement.dataset.theme = s.theme;
+      } catch (e) {}
+    </script>
+  </head>
+  <body data-base={base}>
+    <slot />
+  </body>
+</html>

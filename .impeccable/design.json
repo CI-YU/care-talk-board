@@ -1,0 +1,542 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T15:04:29.916Z",
+  "title": "Design System: 長輩溝通板",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Stall Black",
+        "canonical": "oklch(14.9% 0.002 106)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252524",
+          "#424241",
+          "#616160",
+          "#828281",
+          "#a5a5a4",
+          "#c9c9c8",
+          "#eeeeee"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Counter",
+        "canonical": "oklch(19.9% 0.013 100)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262520",
+          "#43423a",
+          "#636259",
+          "#84837a",
+          "#a6a59e",
+          "#cac9c5",
+          "#efeeed"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Counter Raised",
+        "canonical": "oklch(25.4% 0.016 102)",
+        "tonalRamp": [
+          "#0c0b08",
+          "#26251f",
+          "#434239",
+          "#636257",
+          "#848378",
+          "#a6a59c",
+          "#cac9c4",
+          "#efeeed"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Olive Rule",
+        "canonical": "oklch(34.9% 0.027 101)",
+        "tonalRamp": [
+          "#0c0b06",
+          "#27251a",
+          "#454332",
+          "#646251",
+          "#858371",
+          "#a7a697",
+          "#cacac0",
+          "#efeeec"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Stall Marker Yellow",
+        "canonical": "oklch(91.7% 0.192 101)",
+        "tonalRamp": [
+          "#130a00",
+          "#352200",
+          "#5a3e00",
+          "#7a5f00",
+          "#9c8200",
+          "#baa700",
+          "#d5cc86",
+          "#f2efdb"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Marker",
+        "canonical": "oklch(89.5% 0.077 102)",
+        "tonalRamp": [
+          "#0e0b00",
+          "#2b2600",
+          "#4a4304",
+          "#6a632b",
+          "#8b844c",
+          "#aca77b",
+          "#cdcab0",
+          "#f0efe7"
+        ]
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Faded Marker",
+        "canonical": "oklch(70.7% 0.056 100)",
+        "tonalRamp": [
+          "#0d0b02",
+          "#2a250b",
+          "#49431e",
+          "#68623d",
+          "#8a845d",
+          "#aba687",
+          "#cdcab7",
+          "#efefe9"
+        ]
+      },
+      "on-ink": {
+        "role": "neutral",
+        "displayName": "On Ink",
+        "canonical": "oklch(14.9% 0.002 106)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252524",
+          "#424241",
+          "#616160",
+          "#828281",
+          "#a5a5a4",
+          "#c9c9c8",
+          "#eeeeee"
+        ]
+      },
+      "live": {
+        "role": "tertiary",
+        "displayName": "Live Red",
+        "canonical": "oklch(67.6% 0.213 19)",
+        "tonalRamp": [
+          "#260000",
+          "#5c0000",
+          "#930004",
+          "#bc0029",
+          "#e6324a",
+          "#fd7278",
+          "#ffafae",
+          "#ffe7e6"
+        ]
+      },
+      "stock-yellow": {
+        "role": "secondary",
+        "displayName": "Fluorescent Yellow",
+        "canonical": "oklch(91.7% 0.192 101)",
+        "tonalRamp": [
+          "#130a00",
+          "#352200",
+          "#5a3e00",
+          "#7a5f00",
+          "#9c8200",
+          "#baa700",
+          "#d5cc86",
+          "#f2efdb"
+        ]
+      },
+      "stock-pink": {
+        "role": "secondary",
+        "displayName": "Fluorescent Pink",
+        "canonical": "oklch(73.4% 0.186 355)",
+        "tonalRamp": [
+          "#21000d",
+          "#510028",
+          "#830046",
+          "#aa1a66",
+          "#d24687",
+          "#ec7aa9",
+          "#f8b2cc",
+          "#fee8ef"
+        ]
+      },
+      "stock-green": {
+        "role": "secondary",
+        "displayName": "Fluorescent Green",
+        "canonical": "oklch(86.5% 0.190 143)",
+        "tonalRamp": [
+          "#001200",
+          "#003300",
+          "#005700",
+          "#007a00",
+          "#179d24",
+          "#64bd64",
+          "#a6d9a4",
+          "#e4f4e3"
+        ]
+      },
+      "stock-orange": {
+        "role": "secondary",
+        "displayName": "Fluorescent Orange",
+        "canonical": "oklch(78.4% 0.163 64)",
+        "tonalRamp": [
+          "#1d0200",
+          "#4a0b00",
+          "#782000",
+          "#9d4500",
+          "#c36800",
+          "#dd9244",
+          "#edbf95",
+          "#faecdf"
+        ]
+      },
+      "stock-white": {
+        "role": "secondary",
+        "displayName": "Card White",
+        "canonical": "oklch(95.7% 0.017 96)",
+        "tonalRamp": [
+          "#0c0b08",
+          "#27251e",
+          "#454238",
+          "#646156",
+          "#858277",
+          "#a7a59b",
+          "#cac9c3",
+          "#efeeed"
+        ]
+      },
+      "card-ink": {
+        "role": "neutral",
+        "displayName": "Card Ink",
+        "canonical": "oklch(14.9% 0.002 106)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252524",
+          "#424241",
+          "#616160",
+          "#828281",
+          "#a5a5a4",
+          "#c9c9c8",
+          "#eeeeee"
+        ]
+      },
+      "pain-lime": {
+        "role": "tertiary",
+        "displayName": "Pain Lime",
+        "canonical": "oklch(90.3% 0.169 124)",
+        "tonalRamp": [
+          "#050f00",
+          "#182d00",
+          "#2e4e00",
+          "#4c6f00",
+          "#6c9200",
+          "#92b34e",
+          "#bdd39a",
+          "#ebf2e0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "card-display": {
+        "displayName": "Card Display",
+        "purpose": "Held-up card and the speak board; script-fitted between 32px and 320px."
+      },
+      "card-answer": {
+        "displayName": "Card Answer",
+        "purpose": "是 / 不是 only; clamp(72px, 11vw, 120px) from 700px."
+      },
+      "card-title": {
+        "displayName": "Card Title",
+        "purpose": "Need cards and pain-face labels; one line, no wrap."
+      },
+      "card-body": {
+        "displayName": "Card Body",
+        "purpose": "Phrase rows, log entries and picked body regions."
+      },
+      "ui-title": {
+        "displayName": "UI Title",
+        "purpose": "Brand name (21px) and sheet titles (22-24px)."
+      },
+      "ui-label": {
+        "displayName": "UI Label",
+        "purpose": "Buttons, segments, chips, tabs, hints (16-20px)."
+      },
+      "ui-meta": {
+        "displayName": "UI Meta",
+        "purpose": "Card tags, category names, timestamps; 14px floor."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-lift",
+        "value": "0 2px 0 rgb(0 0 0 / 0.25), 0 8px 18px -10px rgb(0 0 0 / 0.6)",
+        "purpose": "Paper thickness and soft drop under fluorescent card stock only."
+      },
+      {
+        "name": "toast-lift",
+        "value": "0 10px 30px -8px rgb(0 0 0 / 0.6)",
+        "purpose": "The undo toast floating above the tab bar."
+      },
+      {
+        "name": "sheet-scrim",
+        "value": "rgb(0 0 0 / 0.72)",
+        "purpose": "::backdrop behind sheets and dialogs."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The only expressive easing; all lifts, sheets and card transitions."
+      },
+      {
+        "name": "press",
+        "value": "transform 120ms ease-out, scale(0.97)",
+        "purpose": "Button and card press feedback."
+      },
+      {
+        "name": "card-straighten",
+        "value": "160ms ease-out",
+        "purpose": "Card returns to 0deg while pressed."
+      },
+      {
+        "name": "lift",
+        "value": "380ms ease-out; from translateY(14%) scale(0.9) rotate(-1.6deg), opacity 0.4",
+        "purpose": "Hold-up: the signature motion when a card fills the screen."
+      },
+      {
+        "name": "sheet-rise",
+        "value": "260ms ease-out; from translateY(24px), opacity 0",
+        "purpose": "Bottom sheets (toast uses 240ms)."
+      },
+      {
+        "name": "hold-to-dismiss",
+        "value": "900ms linear scaleX fill",
+        "purpose": "Long press to put a held-up card down."
+      },
+      {
+        "name": "live-pulse",
+        "value": "1.4s ease-in-out infinite, opacity to 0.35",
+        "purpose": "Recording dot while dictation runs."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all durations 0ms",
+        "purpose": "Every transition and animation is instant under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "700px"
+      }
+    ],
+    "themes": {
+      "black-yellow": {
+        "ground": "#0b0b0a",
+        "surface": "#17160f",
+        "surface-2": "#24231a",
+        "line": "#3d3b2b",
+        "ink": "#ffe600",
+        "ink-soft": "#e6dfa4",
+        "ink-faint": "#a8a27a",
+        "on-ink": "#0b0b0a",
+        "card-edge": "transparent",
+        "live": "#ff4d5e"
+      },
+      "black-white": {
+        "ground": "#000000",
+        "surface": "#141414",
+        "surface-2": "#222222",
+        "line": "#3c3c3c",
+        "ink": "#ffffff",
+        "ink-soft": "#d8d8d8",
+        "ink-faint": "#9e9e9e",
+        "on-ink": "#000000",
+        "card-edge": "transparent",
+        "live": "#ff4d5e"
+      },
+      "white-black": {
+        "ground": "#ffffff",
+        "surface": "#f2f1ec",
+        "surface-2": "#e4e2d9",
+        "line": "#c9c6b8",
+        "ink": "#0b0b0a",
+        "ink-soft": "#33322a",
+        "ink-faint": "#5f5d52",
+        "on-ink": "#ffffff",
+        "card-edge": "#0b0b0a",
+        "live": "#d4142a"
+      }
+    },
+    "tilt": {
+      "cardDefault": "-0.5deg",
+      "cardEven": "0.45deg",
+      "cardThird": "-0.25deg",
+      "phraseTag": "-2deg",
+      "pressed": "0deg"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one forward action in a control strip (告訴家訪員, 新增常用語, 確定).",
+      "html": "<button class=\"ds-btn ds-btn-primary\">告訴家訪員</button>",
+      "css": ".ds-btn { min-height: 56px; padding: 0 18px; border-radius: 12px; border: 2px solid var(--line, #3d3b2b); background: var(--surface, #17160f); color: var(--ink, #ffe600); font-family: var(--font-ui, \"Noto Sans TC\", sans-serif); font-weight: 700; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: transform 120ms cubic-bezier(0.16,1,0.3,1), background-color 160ms; } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid var(--ink, #ffe600); outline-offset: 3px; } .ds-btn-primary { background: var(--ink, #ffe600); border-color: var(--ink, #ffe600); color: var(--on-ink, #0b0b0a); }"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Flat counter button with an olive outline for secondary actions.",
+      "html": "<button class=\"ds-btn\">重選</button>",
+      "css": ".ds-btn { min-height: 56px; padding: 0 18px; border-radius: 12px; border: 2px solid var(--line, #3d3b2b); background: var(--surface, #17160f); color: var(--ink, #ffe600); font-family: var(--font-ui, \"Noto Sans TC\", sans-serif); font-weight: 700; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: transform 120ms cubic-bezier(0.16,1,0.3,1), background-color 160ms; } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid var(--ink, #ffe600); outline-offset: 3px; } .ds-btn:hover { background: var(--surface-2, #24231a); }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Yellow-outlined header and toast action (結束家訪, 復原).",
+      "html": "<button class=\"ds-btn ds-btn-outline\">結束家訪</button>",
+      "css": ".ds-btn { min-height: 56px; padding: 0 18px; border-radius: 12px; border: 2px solid var(--line, #3d3b2b); background: var(--surface, #17160f); color: var(--ink, #ffe600); font-family: var(--font-ui, \"Noto Sans TC\", sans-serif); font-weight: 700; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: transform 120ms cubic-bezier(0.16,1,0.3,1), background-color 160ms; } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid var(--ink, #ffe600); outline-offset: 3px; } .ds-btn-outline { background: transparent; border-color: var(--ink, #ffe600); min-height: 48px; font-size: 17px; padding: 0 14px; } .ds-btn-outline:hover { background: var(--surface, #17160f); }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "nav",
+      "refersTo": "segment-selected",
+      "description": "Equal-column switch for response mode, view, brush size and speech rate.",
+      "html": "<div class=\"ds-seg\" role=\"tablist\"><button aria-selected=\"true\">是不是</button><button aria-selected=\"false\">痛不痛</button><button aria-selected=\"false\">哪裡痛</button><button aria-selected=\"false\">我想要</button></div>",
+      "css": ".ds-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; background: var(--ground, #0b0b0a); padding: 8px; } .ds-seg button { min-height: 52px; border-radius: 12px; border: 2px solid var(--line, #3d3b2b); background: transparent; color: var(--ink-soft, #e6dfa4); font-family: var(--font-ui, \"Noto Sans TC\", sans-serif); font-weight: 700; font-size: 17px; padding: 0 4px; cursor: pointer; } .ds-seg button[aria-selected=\"true\"] { background: var(--ink, #ffe600); border-color: var(--ink, #ffe600); color: var(--on-ink, #0b0b0a); } .ds-seg button:focus-visible { outline: 3px solid var(--ink, #ffe600); outline-offset: 3px; }"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip-selected",
+      "description": "48px pill for phrase category filters.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">全部</button><button class=\"ds-chip\" aria-pressed=\"false\">身體</button><button class=\"ds-chip\" aria-pressed=\"false\">飲食</button></div>",
+      "css": ".ds-chips { display: flex; gap: 8px; background: var(--ground, #0b0b0a); padding: 8px; } .ds-chip { min-height: 48px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--line, #3d3b2b); background: transparent; color: var(--ink-soft, #e6dfa4); font-family: var(--font-ui, \"Noto Sans TC\", sans-serif); font-weight: 700; font-size: 17px; white-space: nowrap; cursor: pointer; } .ds-chip[aria-pressed=\"true\"] { background: var(--ink, #ffe600); border-color: var(--ink, #ffe600); color: var(--on-ink, #0b0b0a); } .ds-chip:focus-visible { outline: 3px solid var(--ink, #ffe600); outline-offset: 3px; }"
+    },
+    {
+      "name": "Need Card",
+      "kind": "card",
+      "refersTo": "card-need",
+      "description": "Fluorescent price card: stock by meaning, black Huninn ink, sub-degree tilt, paper lift. Tap holds it up.",
+      "html": "<div class=\"ds-wall\"><button class=\"ds-card\" style=\"--stock: var(--stock-yellow, #ffe600)\"><span><svg viewBox=\"0 0 24 24\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79z\"/><path d=\"M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0\"/></svg></span><span class=\"ds-card-text\">喝水</span></button><button class=\"ds-card ds-tilt\" style=\"--stock: var(--stock-green, #7cf27c)\"><span><svg viewBox=\"0 0 24 24\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/></svg></span><span class=\"ds-card-text\">吃飯</span></button></div>",
+      "css": ".ds-wall { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: var(--ground, #0b0b0a); padding: 16px; } .ds-card { --tilt: -0.5deg; border: 2px solid var(--card-edge, transparent); border-radius: 14px; background: var(--stock); color: var(--card-ink, #0b0b0a); text-align: left; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 112px; transform: rotate(var(--tilt)); box-shadow: 0 2px 0 rgb(0 0 0 / 0.25), 0 8px 18px -10px rgb(0 0 0 / 0.6); transition: transform 160ms cubic-bezier(0.16,1,0.3,1); cursor: pointer; } .ds-tilt { --tilt: 0.45deg; } .ds-card:hover { transform: rotate(0deg); } .ds-card:active { transform: rotate(0deg) scale(0.97); } .ds-card:focus-visible { outline: 3px solid var(--ink, #ffe600); outline-offset: 4px; } .ds-card-text { font-family: var(--font-card, Huninn, \"Noto Sans TC\", sans-serif); font-weight: 400; font-size: 34px; line-height: 1.1; white-space: nowrap; }"
+    },
+    {
+      "name": "Yes / No Cards",
+      "kind": "card",
+      "refersTo": "card-answer-yes",
+      "description": "The two largest cards: green 是, pink 不是.",
+      "html": "<div class=\"ds-yn\"><button class=\"ds-ans\" style=\"--stock: var(--stock-green, #7cf27c)\"><svg viewBox=\"0 0 24 24\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg><span>是</span></button><button class=\"ds-ans ds-ans-no\" style=\"--stock: var(--stock-pink, #ff6fae)\"><svg viewBox=\"0 0 24 24\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg><span>不是</span></button></div>",
+      "css": ".ds-yn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: var(--ground, #0b0b0a); padding: 16px; } .ds-ans { min-height: 180px; border: 2px solid var(--card-edge, transparent); border-radius: 14px; background: var(--stock); color: var(--card-ink, #0b0b0a); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; transform: rotate(-0.5deg); box-shadow: 0 2px 0 rgb(0 0 0 / 0.25), 0 8px 18px -10px rgb(0 0 0 / 0.6); transition: transform 160ms cubic-bezier(0.16,1,0.3,1); cursor: pointer; } .ds-ans-no { transform: rotate(0.45deg); } .ds-ans svg { width: 52px; height: 52px; } .ds-ans span { font-family: var(--font-card, Huninn, \"Noto Sans TC\", sans-serif); font-weight: 400; font-size: 72px; line-height: 1.1; } .ds-ans:active { transform: rotate(0deg) scale(0.97); } .ds-ans:focus-visible { outline: 3px solid var(--ink, #ffe600); outline-offset: 4px; }"
+    },
+    {
+      "name": "Held-Up Card",
+      "kind": "custom",
+      "refersTo": "holdup-card",
+      "description": "The signature: a tapped card fills the screen in its stock, fitted text, hold-to-put-down action.",
+      "html": "<div class=\"ds-holdup\"><div class=\"ds-holdup-card\" style=\"--stock: var(--stock-pink, #ff6fae)\"><p class=\"ds-who\">長輩說</p><p class=\"ds-big\">這裡痛：左膝蓋</p><div class=\"ds-acts\"><button class=\"ds-hbtn\">唸出來</button><button class=\"ds-hbtn\">按住 放下</button></div></div></div>",
+      "css": ".ds-holdup { background: var(--ground, #0b0b0a); padding: 14px; } .ds-holdup-card { background: var(--stock); color: var(--card-ink, #0b0b0a); border-radius: 22px; padding: 20px 20px 16px; min-height: 320px; display: flex; flex-direction: column; animation: ds-lift 380ms cubic-bezier(0.16,1,0.3,1) both; } @keyframes ds-lift { from { transform: translateY(14%) scale(0.9) rotate(-1.6deg); opacity: 0.4; } } @media (prefers-reduced-motion: reduce) { .ds-holdup-card { animation-duration: 0ms; } } .ds-who { font-family: var(--font-ui, \"Noto Sans TC\", sans-serif); font-weight: 700; font-size: 17px; opacity: 0.78; margin: 0; } .ds-big { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--font-card, Huninn, \"Noto Sans TC\", sans-serif); font-weight: 400; font-size: 56px; line-height: 1.18; text-wrap: balance; margin: 0; } .ds-acts { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; } .ds-hbtn { min-height: 68px; border-radius: 12px; border: 2px solid currentColor; background: rgb(0 0 0 / 0.08); color: inherit; font-family: var(--font-ui, \"Noto Sans TC\", sans-serif); font-weight: 700; font-size: 19px; cursor: pointer; } .ds-hbtn:active { transform: scale(0.97); } .ds-hbtn:focus-visible { outline: 3px solid var(--card-ink, #0b0b0a); outline-offset: 3px; }"
+    },
+    {
+      "name": "Phrase Row",
+      "kind": "custom",
+      "refersTo": "phrase-row",
+      "description": "Staff phrase list row with a tilted stock tag, Huninn phrase and category name.",
+      "html": "<div class=\"ds-rowwrap\"><button class=\"ds-phrase\"><span class=\"ds-tag\" style=\"--stock: var(--stock-green, #7cf27c)\"><svg viewBox=\"0 0 24 24\" width=\"36\" height=\"36\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z\"/><path d=\"m8.5 8.5 7 7\"/></svg></span><span class=\"ds-ptext\">記得按時吃藥喔</span><span class=\"ds-pcat\">用藥</span></button></div>",
+      "css": ".ds-rowwrap { background: var(--ground, #0b0b0a); padding: 16px; } .ds-phrase { width: 100%; min-height: 72px; display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; border-radius: 14px; border: 2px solid var(--line, #3d3b2b); background: var(--surface, #17160f); color: var(--ink, #ffe600); text-align: left; cursor: pointer; } .ds-phrase:active { transform: scale(0.99); } .ds-phrase:focus-visible { outline: 3px solid var(--ink, #ffe600); outline-offset: 3px; } .ds-tag { width: 48px; height: 48px; flex-shrink: 0; border-radius: 10px; background: var(--stock); color: var(--card-ink, #0b0b0a); display: grid; place-items: center; transform: rotate(-2deg); } .ds-tag svg { width: 26px; height: 26px; } .ds-ptext { flex: 1; font-family: var(--font-card, Huninn, \"Noto Sans TC\", sans-serif); font-weight: 400; font-size: 22px; line-height: 1.35; } .ds-pcat { font-family: var(--font-ui, \"Noto Sans TC\", sans-serif); font-weight: 700; font-size: 14px; color: var(--ink-faint, #a8a27a); }"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-active",
+      "description": "Four 68px tabs; the active one is yellow with a bar hanging from the top rule.",
+      "html": "<nav class=\"ds-tabs\"><button class=\"ds-tab\">說給他看</button><button class=\"ds-tab\" aria-selected=\"true\">長輩回應</button><button class=\"ds-tab\">手寫</button><button class=\"ds-tab\">常用語</button></nav>",
+      "css": ".ds-tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--line, #3d3b2b); background: var(--ground, #0b0b0a); } .ds-tab { position: relative; min-height: 68px; background: none; border: 0; color: var(--ink-faint, #a8a27a); font-family: var(--font-ui, \"Noto Sans TC\", sans-serif); font-weight: 700; font-size: 16px; cursor: pointer; } .ds-tab:hover { color: var(--ink-soft, #e6dfa4); } .ds-tab[aria-selected=\"true\"] { color: var(--ink, #ffe600); } .ds-tab[aria-selected=\"true\"]::before { content: \"\"; position: absolute; top: -2px; left: 50%; width: 44px; height: 5px; margin-left: -22px; border-radius: 0 0 4px 4px; background: var(--ink, #ffe600); } .ds-tab:focus-visible { outline: 3px solid var(--ink, #ffe600); outline-offset: -3px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": null,
+      "description": "Type-to-show field: olive outline, yellow on focus, no glow.",
+      "html": "<div class=\"ds-fieldwrap\"><textarea class=\"ds-field\" rows=\"1\" placeholder=\"打字給長輩看…\"></textarea></div>",
+      "css": ".ds-fieldwrap { background: var(--ground, #0b0b0a); padding: 16px; } .ds-field { width: 100%; min-height: 56px; resize: none; border-radius: 12px; border: 2px solid var(--line, #3d3b2b); background: var(--surface, #17160f); color: var(--ink, #ffe600); padding: 13px 14px; font-family: var(--font-ui, \"Noto Sans TC\", sans-serif); font-weight: 700; font-size: 19px; line-height: 1.4; caret-color: var(--ink, #ffe600); } .ds-field::placeholder { color: var(--ink-faint, #a8a27a); } .ds-field:focus { outline: none; border-color: var(--ink, #ffe600); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Market Stall Price Card (菜市場螢光價目牌)",
+    "overview": "The app is a black market stall lit with bright-yellow lettering. Every answer the elder can give is a hand-lettered price card on fluorescent stock, written in thick black marker and readable at arm's length. The staff member works the stall's controls, which use the yellow lettering on black. The elder answers by tapping a card. Tapping a card holds it up: it fills the screen in its own colour and is read aloud. Each stock colour carries one meaning everywhere it appears, so colour is part of the vocabulary and not decoration.\n\nThe system has two registers. **Stall chrome** (header, tabs, segmented controls, buttons, sheets) is flat, black, outlined in a dim olive line and set in Noto Sans TC 700. **Card stock** (answer cards, need cards, pain faces, held-up cards, phrase tags, the selected body region) is saturated fluorescent colour with black ink, set in Huninn, a rounded hand-lettered face, tilted by under a degree and carrying a slight paper lift. The world rejects the default AAC grid of grey rounded tiles with blue icons.\n\nDensity is deliberately low. Every target is at least 48px and most are 56px or larger. Elder-facing cards start at 76px and the yes/no pair runs up to 200px tall. Type on cards never drops below 22px. The build ships three themes: black with yellow (the default and the brand), black with white, and white with black. Card stock stays the same in all three.",
+    "keyCharacteristics": [
+      "Black ground with bright-yellow ink as the pinned brand pairing.",
+      "Fluorescent card stock where each colour has exactly one meaning.",
+      "Huninn for everything the elder reads; Noto Sans TC 700 for staff chrome.",
+      "Cards tilt between -0.5° and 0.45°; chrome never tilts.",
+      "One signature motion: the hold-up lift, an exponential ease-out of 380ms.",
+      "Huge targets (56px base, 64-68px for primary actions) and pinch zoom kept on."
+    ],
+    "rules": [
+      {
+        "name": "The One Stock, One Meaning Rule",
+        "body": "A stock colour is chosen by what the card means (need, body, food, comfort, neutral), never to vary a grid. A new card takes the stock of its category; if it fits no category, it is yellow.",
+        "section": "colors"
+      },
+      {
+        "name": "The Black Ink Rule",
+        "body": "Text and icons on card stock are always `card-ink`. Card stock never carries white or yellow lettering.",
+        "section": "colors"
+      },
+      {
+        "name": "The Edge On White Rule",
+        "body": "On a light ground, every card, chip-stock and phrase tag gets a 2px black edge so fluorescent stock does not dissolve into white. On dark grounds the edge is transparent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Elder Reads Huninn Rule",
+        "body": "Anything the elder is meant to read (cards, the board, held-up text, phrases, log text) is Huninn. Anything only the staff member operates is Noto Sans TC 700.",
+        "section": "typography"
+      },
+      {
+        "name": "The Never Small Rule",
+        "body": "No text below 14px, no card text below 22px, and no Huninn at any weight other than 400.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Stall Rule",
+        "body": "Buttons, segments, chips, rows and sheets carry no shadow. A shadow means \"this is a card someone could hold up\" or \"this is floating for a moment\".",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do pick a card's stock by its meaning: yellow needs, pink body and 不是, green food/medicine and 是, orange comfort, white neutral.",
+      "Do set everything the elder reads in Huninn 400 and every staff control in Noto Sans TC 700.",
+      "Do keep every target at 48px or more, with 56px as the default and 64-68px for primary and elder-facing actions.",
+      "Do tilt card stock between -0.5° and 0.45° and keep chrome square.",
+      "Do give fluorescent stock a 2px black edge on the white theme.",
+      "Do use the hold-up lift (380ms, cubic-bezier(0.16, 1, 0.3, 1)) as the one expressive motion, and drop every duration to 0ms under reduced motion.",
+      "Do require a long press (900ms) or a confirmation to dismiss or clear anything, with undo where possible.",
+      "Do name body-map sides from the elder's point of view."
+    ],
+    "donts": [
+      "Don't use grey tiles with blue icons, or any AAC-board default palette.",
+      "Don't put white or yellow lettering on card stock.",
+      "Don't use a stock colour just to vary a grid.",
+      "Don't add shadows to chrome (buttons, segments, rows, sheets).",
+      "Don't tilt anything past 1° at rest except the small phrase tag.",
+      "Don't set text below 14px or card text below 22px.",
+      "Don't disable pinch zoom."
+    ]
+  }
+}

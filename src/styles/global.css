@@ -1,0 +1,445 @@
+/* 長輩溝通板: a black stall lit with bright-yellow lettering, with fluorescent price-card stock for answers. */
+
+:root,
+[data-theme='black-yellow'] {
+  --ground: #0b0b0a;
+  --surface: #17160f;
+  --surface-2: #24231a;
+  --line: #3d3b2b;
+  --ink: #ffe600;
+  --ink-soft: #e6dfa4;
+  --ink-faint: #a8a27a;
+  --on-ink: #0b0b0a;
+  --card-edge: transparent;
+  --live: #ff4d5e;
+  color-scheme: dark;
+}
+
+[data-theme='black-white'] {
+  --ground: #000000;
+  --surface: #141414;
+  --surface-2: #222222;
+  --line: #3c3c3c;
+  --ink: #ffffff;
+  --ink-soft: #d8d8d8;
+  --ink-faint: #9e9e9e;
+  --on-ink: #000000;
+  --card-edge: transparent;
+  color-scheme: dark;
+}
+
+[data-theme='white-black'] {
+  --ground: #ffffff;
+  --surface: #f2f1ec;
+  --surface-2: #e4e2d9;
+  --line: #c9c6b8;
+  --ink: #0b0b0a;
+  --ink-soft: #33322a;
+  --ink-faint: #5f5d52;
+  --on-ink: #ffffff;
+  --card-edge: #0b0b0a;
+  --live: #d4142a;
+  color-scheme: light;
+}
+
+:root {
+  /* Card stock: each colour carries one meaning. Card ink is always black. */
+  --stock-yellow: #ffe600;
+  --stock-pink: #ff6fae;
+  --stock-green: #7cf27c;
+  --stock-orange: #ff9f2e;
+  --stock-white: #f4f1e4;
+  --card-ink: #0b0b0a;
+
+  --font-card: 'Huninn', 'PingFang TC', 'Noto Sans TC', sans-serif;
+  --font-ui: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+
+  --r-card: 14px;
+  --r-ctl: 12px;
+  --tap: 56px;
+  --gutter: 16px;
+  --tabbar-h: 68px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+body {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+/* ---------- Shared controls ---------- */
+
+.btn {
+  min-height: var(--tap);
+  padding: 0 18px;
+  border-radius: var(--r-ctl);
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 120ms var(--ease-out), background-color 160ms;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--on-ink);
+  border-color: var(--ink);
+}
+
+.btn-outline {
+  background: transparent;
+  border-color: var(--ink);
+}
+
+.btn-quiet {
+  background: transparent;
+  border-color: transparent;
+}
+
+.btn-icon {
+  width: var(--tap);
+  padding: 0;
+}
+
+.btn[aria-pressed='true'].btn-live,
+.btn-live.is-on {
+  background: var(--live);
+  border-color: var(--live);
+  color: #fff;
+}
+
+.seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+
+.seg button {
+  min-height: 52px;
+  border-radius: var(--r-ctl);
+  border: 2px solid var(--line);
+  background: transparent;
+  color: var(--ink-soft);
+  font-weight: 700;
+  font-size: 17px;
+  padding: 0 4px;
+}
+
+.seg button[aria-selected='true'],
+.seg button[aria-pressed='true'],
+.seg button[aria-checked='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+}
+
+/* ---------- Price cards ---------- */
+
+.card {
+  --stock: var(--stock-yellow);
+  position: relative;
+  border: 2px solid var(--card-edge);
+  border-radius: var(--r-card);
+  background: var(--stock);
+  color: var(--card-ink);
+  text-align: left;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 112px;
+  transform: rotate(var(--tilt, -0.5deg));
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.25), 0 8px 18px -10px rgb(0 0 0 / 0.6);
+  transition: transform 160ms var(--ease-out);
+}
+
+.card:nth-child(2n) {
+  --tilt: 0.45deg;
+}
+
+.card:nth-child(3n) {
+  --tilt: -0.25deg;
+}
+
+.card:active {
+  transform: rotate(0deg) scale(0.97);
+}
+
+.card:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: 4px;
+}
+
+.card .card-text {
+  font-family: var(--font-card);
+  font-weight: 400;
+  font-size: clamp(28px, 8vw, 40px);
+  line-height: 1.1;
+}
+
+.card .card-icon svg {
+  width: 36px;
+  height: 36px;
+}
+
+.card .card-tag {
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0.72;
+}
+
+.stock-yellow { --stock: var(--stock-yellow); }
+.stock-pink { --stock: var(--stock-pink); }
+.stock-green { --stock: var(--stock-green); }
+.stock-orange { --stock: var(--stock-orange); }
+.stock-white { --stock: var(--stock-white); }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
+
+/* ---------- Script-rendered parts (phrases, chips, log) ---------- */
+
+.chip {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+  background: transparent;
+  color: var(--ink-soft);
+  font-weight: 700;
+  font-size: 17px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+}
+
+.cat-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip-stock {
+  background: var(--stock);
+  color: var(--card-ink);
+  border-color: var(--card-edge);
+  opacity: 0.55;
+}
+
+.chip-stock[aria-checked='true'] {
+  opacity: 1;
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.phrase-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.phrase {
+  flex: 1 1 100%;
+  min-width: 0;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px 10px 10px;
+  border-radius: var(--r-card);
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+}
+
+.phrase:active {
+  transform: scale(0.99);
+}
+
+.phrase-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--stock);
+  color: var(--card-ink);
+  border: 2px solid var(--card-edge);
+  display: grid;
+  place-items: center;
+  transform: rotate(-2deg);
+}
+
+.phrase-text {
+  flex: 1;
+  font-family: var(--font-card);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.35;
+}
+
+.phrase-cat {
+  font-size: 14px;
+  color: var(--ink-faint);
+  flex-shrink: 0;
+}
+
+.phrase-tools {
+  flex: 1 1 100%;
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-bottom: 6px;
+}
+
+.phrase-tool {
+  min-height: 48px;
+  width: 64px;
+  border-color: var(--line);
+}
+
+.phrase-tool.danger {
+  color: var(--live, #ff4d5e);
+}
+
+.phrase-empty {
+  color: var(--ink-faint);
+  font-size: 18px;
+  padding: 24px 4px;
+  line-height: 1.6;
+}
+
+.restore {
+  width: 100%;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.log-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--r-ctl);
+  background: var(--ground);
+  border: 2px solid var(--line);
+}
+
+.log-elder {
+  border-color: var(--stock-pink);
+}
+
+.log-meta {
+  font-size: 14px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.log-text {
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  text-align: left;
+  font-family: var(--font-card);
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 1.4;
+  color: var(--ink);
+  white-space: pre-line;
+}

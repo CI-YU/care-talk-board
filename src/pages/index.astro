@@ -1,0 +1,1139 @@
+---
+import Base from '../layouts/Base.astro';
+import BodyMap from '../components/BodyMap.astro';
+import { icon } from '../lib/icons';
+import { NEEDS, QUICK_ANSWERS, PAIN_FACES } from '../lib/data';
+
+/**
+ * Pain faces, one distinct expression per step so the levels can be told apart
+ * at a glance: eyes, brows and mouth all change, not just the mouth curve.
+ */
+function face(score: number) {
+  const eyes: Record<number, string> = {
+    0: '<path d="M13 20 Q17 15 21 20" /><path d="M27 20 Q31 15 35 20" />',
+    2: '<circle cx="17" cy="19" r="2.6" fill="currentColor" stroke="none" /><circle cx="31" cy="19" r="2.6" fill="currentColor" stroke="none" />',
+    4: '<circle cx="17" cy="19" r="2.6" fill="currentColor" stroke="none" /><circle cx="31" cy="19" r="2.6" fill="currentColor" stroke="none" />',
+    6: '<path d="M12 13 L21 16" /><path d="M36 13 L27 16" /><circle cx="17" cy="21" r="2.4" fill="currentColor" stroke="none" /><circle cx="31" cy="21" r="2.4" fill="currentColor" stroke="none" />',
+    8: '<path d="M12 12 L21 17" /><path d="M36 12 L27 17" /><path d="M13 21 L21 21" /><path d="M27 21 L35 21" />',
+    10: '<path d="M12 11 L21 17" /><path d="M36 11 L27 17" /><path d="M13 19 L20 23 M20 19 L13 23" /><path d="M28 19 L35 23 M35 19 L28 23" /><path d="M14 26 Q12 31 14 33" />',
+  };
+  const mouth: Record<number, string> = {
+    0: '<path d="M13 28 Q24 40 35 28" />',
+    2: '<path d="M15 30 Q24 36 33 30" />',
+    4: '<path d="M16 32 L32 32" />',
+    6: '<path d="M15 34 Q24 28 33 34" />',
+    8: '<path d="M14 35 Q24 25 34 35" />',
+    10: '<ellipse cx="24" cy="34" rx="7" ry="5" />',
+  };
+  return `<svg viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="24" cy="24" r="21" />${eyes[score]}${mouth[score]}
+  </svg>`;
+}
+
+const tabs = [
+  { id: 'speak', label: '說給他看', icon: 'message-square-text' },
+  { id: 'respond', label: '長輩回應', icon: 'hand' },
+  { id: 'draw', label: '手寫', icon: 'pencil' },
+  { id: 'phrases', label: '常用語', icon: 'heart-handshake' },
+];
+---
+
+<Base title="長輩溝通板">
+  <header class="topbar">
+    <h1 class="brand">長輩溝通板</h1>
+    <div class="topbar-actions">
+      <button class="btn btn-quiet btn-icon" type="button" id="openSettings" aria-label="設定">
+        <Fragment set:html={icon('settings', 26)} />
+      </button>
+      <button class="btn btn-outline" type="button" id="endVisit">
+        <Fragment set:html={icon('log-out', 22)} />
+        <span>結束家訪</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="panels">
+    <!-- ============ 說給他看 ============ -->
+    <section class="panel panel-speak" id="panel-speak" role="tabpanel" aria-labelledby="tab-speak">
+      <div class="board" id="board">
+        <div class="board-status" aria-live="polite">
+          <span class="live-dot" id="liveDot" hidden></span>
+          <span id="boardStatus">家訪員說</span>
+        </div>
+        <div class="board-size" role="group" aria-label="字體大小">
+          <button class="btn btn-quiet btn-icon" type="button" data-size="-1" aria-label="字變小">A−</button>
+          <button class="btn btn-quiet btn-icon" type="button" data-size="1" aria-label="字變大">A+</button>
+        </div>
+        <div class="board-fit" id="boardFit">
+          <p class="board-text" id="boardText" aria-live="polite"></p>
+          <p class="board-empty" id="boardEmpty">按下「開始聽寫」說話，<br />或在下面打字。</p>
+        </div>
+      </div>
+
+      <div class="speak-controls">
+        <div class="speak-row">
+          <button class="btn btn-primary btn-big btn-live" type="button" id="dictateBtn" aria-pressed="false">
+            <Fragment set:html={icon('mic', 26)} />
+            <span id="dictateLabel">開始聽寫</span>
+          </button>
+          <button class="btn btn-big" type="button" id="speakBtn">
+            <Fragment set:html={icon('volume-2', 26)} />
+            <span>唸出來</span>
+          </button>
+        </div>
+        <form class="type-row" id="typeForm">
+          <label class="sr-only" for="typeInput">打字給長輩看</label>
+          <textarea id="typeInput" rows="1" placeholder="打字給長輩看…" enterkeyhint="send"></textarea>
+          <button class="btn btn-icon btn-outline" type="submit" aria-label="送出">
+            <Fragment set:html={icon('send', 24)} />
+          </button>
+        </form>
+        <div class="speak-row speak-row-small">
+          <button class="btn" type="button" id="holdBoardBtn">
+            <Fragment set:html={icon('maximize-2', 22)} />
+            <span>全螢幕</span>
+          </button>
+          <button class="btn" type="button" id="openLog">
+            <Fragment set:html={icon('clock', 22)} />
+            <span>紀錄</span>
+            <span class="count" id="logCount">0</span>
+          </button>
+          <button class="btn" type="button" id="clearBoardBtn">
+            <Fragment set:html={icon('eraser', 22)} />
+            <span>清除</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 長輩回應 ============ -->
+    <section class="panel panel-respond" id="panel-respond" role="tabpanel" aria-labelledby="tab-respond" hidden>
+      <div class="seg respond-seg" role="tablist" aria-label="回應方式">
+        <button type="button" role="tab" data-sub="yesno" aria-selected="true">是不是</button>
+        <button type="button" role="tab" data-sub="pain" aria-selected="false">痛不痛</button>
+        <button type="button" role="tab" data-sub="where" aria-selected="false">哪裡痛</button>
+        <button type="button" role="tab" data-sub="need" aria-selected="false">我想要</button>
+      </div>
+
+      <div class="sub" data-subpanel="yesno">
+        <div class="yesno">
+          <button class="card stock-green card-answer" type="button" data-answer="是" data-stock="green">
+            <span class="card-icon"><Fragment set:html={icon('check', 40, 3)} /></span>
+            <span class="card-text">是</span>
+          </button>
+          <button class="card stock-pink card-answer" type="button" data-answer="不是" data-stock="pink">
+            <span class="card-icon"><Fragment set:html={icon('x', 40, 3)} /></span>
+            <span class="card-text">不是</span>
+          </button>
+        </div>
+        <div class="quick" aria-label="其他回答">
+          {
+            QUICK_ANSWERS.map((q) => (
+              <button class="card card-quick" type="button" data-answer={q.say ?? q.text} data-short={q.text} data-stock={q.stock}>
+                <span class="card-icon"><Fragment set:html={icon(q.icon, 28)} /></span>
+                <span class="card-text">{q.text}</span>
+              </button>
+            ))
+          }
+        </div>
+        <h2 class="wall-title">我想要</h2>
+        <div class="needs">
+          {
+            NEEDS.slice(0, 6).map((n) => (
+              <button class={`card stock-${n.stock} card-need`} type="button" data-answer={n.say ?? n.text} data-short={n.text} data-stock={n.stock}>
+                <span class="card-icon"><Fragment set:html={icon(n.icon, 36)} /></span>
+                <span class="card-text">{n.text}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="sub" data-subpanel="pain" hidden>
+        <p class="sub-hint">現在有多痛？點一個臉。</p>
+        <div class="pain-faces">
+          {
+            PAIN_FACES.map((f) => (
+              <button class="card pain-face" type="button" data-pain={f.score} style={`--stock:${f.color}`}>
+                <span class="card-icon" set:html={face(f.score)} />
+                <span class="pain-score" aria-hidden="true">{f.score}</span>
+                <span class="card-text">{f.label}</span>
+              </button>
+            ))
+          }
+        </div>
+        <div class="pain-exact" role="group" aria-label="精確分數 0 到 10">
+          {Array.from({ length: 11 }, (_, i) => <button type="button" class="pain-num" data-pain={i}>{i}</button>)}
+        </div>
+      </div>
+
+      <div class="sub sub-where" data-subpanel="where" hidden>
+        <div class="where-top">
+          <div class="seg where-view" role="radiogroup" aria-label="正面或背面">
+            <button type="button" role="radio" data-view="front" aria-checked="true">正面</button>
+            <button type="button" role="radio" data-view="back" aria-checked="false">背面</button>
+          </div>
+        </div>
+        <div class="where-map"><BodyMap /></div>
+        <div class="where-bottom">
+          <p class="where-picked" id="wherePicked" aria-live="polite">點身體上會痛的地方，可以點很多個。</p>
+          <div class="where-actions">
+            <button class="btn" type="button" id="whereClear">重選</button>
+            <button class="btn btn-primary" type="button" id="whereShow" disabled>告訴家訪員</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub" data-subpanel="need" hidden>
+        <div class="needs">
+          {
+            NEEDS.map((n) => (
+              <button class={`card stock-${n.stock} card-need`} type="button" data-answer={n.say ?? n.text} data-short={n.text} data-stock={n.stock}>
+                <span class="card-icon"><Fragment set:html={icon(n.icon, 36)} /></span>
+                <span class="card-text">{n.text}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 手寫 ============ -->
+    <section class="panel panel-draw" id="panel-draw" role="tabpanel" aria-labelledby="tab-draw" hidden>
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="canvas" aria-label="手寫板，用手指寫字或畫圖"></canvas>
+        <p class="canvas-hint" id="canvasHint">用手指在這裡寫字或畫圖</p>
+      </div>
+      <div class="draw-controls">
+        <div class="seg draw-size" role="radiogroup" aria-label="筆的粗細">
+          <button type="button" role="radio" data-brush="6" aria-checked="false">細</button>
+          <button type="button" role="radio" data-brush="12" aria-checked="true">粗</button>
+          <button type="button" role="radio" data-brush="22" aria-checked="false">特粗</button>
+        </div>
+        <button class="btn" type="button" id="drawUndo">
+          <Fragment set:html={icon('undo-2', 22)} />
+          <span>上一筆</span>
+        </button>
+        <button class="btn" type="button" id="drawClear">
+          <Fragment set:html={icon('eraser', 22)} />
+          <span>清除</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ 常用語 ============ -->
+    <section class="panel panel-phrases" id="panel-phrases" role="tabpanel" aria-labelledby="tab-phrases" hidden>
+      <div class="phrase-filter" role="group" aria-label="分類" id="phraseFilter"></div>
+      <ul class="phrase-list" id="phraseList"></ul>
+      <div class="phrase-footer">
+        <button class="btn" type="button" id="phraseEdit" aria-pressed="false">
+          <Fragment set:html={icon('pencil', 22)} />
+          <span id="phraseEditLabel">編輯</span>
+        </button>
+        <button class="btn btn-primary" type="button" id="phraseAdd">
+          <Fragment set:html={icon('plus', 22)} />
+          <span>新增常用語</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" role="tablist" aria-label="功能">
+    {
+      tabs.map((t, i) => (
+        <button
+          class="tab"
+          type="button"
+          role="tab"
+          id={`tab-${t.id}`}
+          data-tab={t.id}
+          aria-controls={`panel-${t.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+        >
+          <Fragment set:html={icon(t.icon, 26)} />
+          <span>{t.label}</span>
+        </button>
+      ))
+    }
+  </nav>
+
+  <!-- ============ Held-up card (fullscreen) ============ -->
+  <div class="holdup" id="holdup" role="dialog" aria-modal="true" aria-labelledby="holdupText" hidden>
+    <div class="holdup-card" id="holdupCard">
+      <p class="holdup-who" id="holdupWho">長輩說</p>
+      <div class="holdup-icon" id="holdupIcon"></div>
+      <div class="holdup-fit" id="holdupFit">
+        <p class="holdup-text" id="holdupText"></p>
+      </div>
+      <div class="holdup-actions">
+        <button class="btn holdup-btn" type="button" id="holdupSpeak">
+          <Fragment set:html={icon('volume-2', 26)} />
+          <span>唸出來</span>
+        </button>
+        <button class="btn holdup-btn holdup-close" type="button" id="holdupClose">
+          <span class="press-fill" aria-hidden="true"></span>
+          <span class="press-label">按住 放下</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Log sheet ============ -->
+  <dialog class="sheet" id="logSheet" aria-labelledby="logTitle">
+    <div class="sheet-head">
+      <h2 id="logTitle">這次家訪的紀錄</h2>
+      <button class="btn btn-quiet btn-icon" type="button" data-close aria-label="關閉">
+        <Fragment set:html={icon('x', 26)} />
+      </button>
+    </div>
+    <ol class="log-list" id="logList"></ol>
+    <p class="log-empty" id="logEmpty">還沒有紀錄。聽寫、打字和長輩的回應都會記在這裡。</p>
+  </dialog>
+
+  <!-- ============ Confirm ============ -->
+  <dialog class="sheet confirm" id="confirmDialog" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmBody"></p>
+    <div class="confirm-actions">
+      <button class="btn" type="button" value="cancel" id="confirmCancel">先不要</button>
+      <button class="btn btn-primary" type="button" value="ok" id="confirmOk">確定</button>
+    </div>
+  </dialog>
+
+  <!-- ============ Add phrase ============ -->
+  <dialog class="sheet" id="addDialog" aria-labelledby="addTitle">
+    <form method="dialog" id="addForm">
+      <div class="sheet-head">
+        <h2 id="addTitle">新增常用語</h2>
+        <button class="btn btn-quiet btn-icon" type="button" data-close aria-label="關閉">
+          <Fragment set:html={icon('x', 26)} />
+        </button>
+      </div>
+      <label class="field-label" for="addText">要說的話</label>
+      <textarea id="addText" rows="2" maxlength="60" required placeholder="例如：等一下要換藥喔"></textarea>
+      <p class="field-label" id="addCatLabel">分類</p>
+      <div class="cat-pick" id="addCat" role="radiogroup" aria-labelledby="addCatLabel"></div>
+      <button class="btn btn-primary btn-wide" type="submit">加入常用語</button>
+    </form>
+  </dialog>
+
+  <!-- ============ Settings ============ -->
+  <dialog class="sheet" id="settingsDialog" aria-labelledby="settingsTitle">
+    <div class="sheet-head">
+      <h2 id="settingsTitle">設定</h2>
+      <button class="btn btn-quiet btn-icon" type="button" data-close aria-label="關閉">
+        <Fragment set:html={icon('x', 26)} />
+      </button>
+    </div>
+    <p class="field-label" id="themeLabel">配色</p>
+    <div class="theme-pick" role="radiogroup" aria-labelledby="themeLabel">
+      <button type="button" role="radio" data-theme-pick="black-yellow" class="theme-swatch sw-by">黑底黃字</button>
+      <button type="button" role="radio" data-theme-pick="black-white" class="theme-swatch sw-bw">黑底白字</button>
+      <button type="button" role="radio" data-theme-pick="white-black" class="theme-swatch sw-wb">白底黑字</button>
+    </div>
+    <p class="field-label" id="rateLabel">唸出來的速度</p>
+    <div class="seg" role="radiogroup" aria-labelledby="rateLabel">
+      <button type="button" role="radio" data-rate="0.7">慢</button>
+      <button type="button" role="radio" data-rate="0.9">普通</button>
+      <button type="button" role="radio" data-rate="1.1">快</button>
+    </div>
+    <label class="switch">
+      <span>長輩點卡片時自動唸出來</span>
+      <input type="checkbox" id="autoSpeak" />
+    </label>
+    <label class="switch">
+      <span>按下時手機震動</span>
+      <input type="checkbox" id="haptics" />
+    </label>
+    <p class="settings-note" id="speechNote"></p>
+  </dialog>
+
+  <!-- ============ Toast ============ -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button class="btn btn-outline" type="button" id="toastAction" hidden>復原</button>
+  </div>
+</Base>
+
+<script>
+  import '../lib/app';
+</script>
+
+<style>
+  /* ---------- Shell ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: max(10px, env(safe-area-inset-top)) var(--gutter) 10px;
+    border-bottom: 2px solid var(--line);
+  }
+  .brand {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .topbar-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .topbar-actions .btn-outline {
+    min-height: 48px;
+    font-size: 17px;
+    padding: 0 14px;
+  }
+
+  main {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .panel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .panel[hidden] {
+    display: none;
+  }
+
+  .tabbar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 2px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--ground);
+  }
+  .tab {
+    position: relative;
+    min-height: var(--tabbar-h);
+    background: none;
+    border: 0;
+    color: var(--ink-faint);
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .tab[aria-selected='true'] {
+    color: var(--ink);
+  }
+  .tab[aria-selected='true']::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: 50%;
+    width: 44px;
+    height: 5px;
+    margin-left: -22px;
+    border-radius: 0 0 4px 4px;
+    background: var(--ink);
+  }
+
+  /* ---------- Speak ---------- */
+  .board {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px var(--gutter) 8px;
+  }
+  .board-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    color: var(--ink-soft);
+    min-height: 48px;
+  }
+  .live-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--live);
+    animation: live 1.4s ease-in-out infinite;
+  }
+  @keyframes live {
+    50% {
+      opacity: 0.35;
+    }
+  }
+  .board-size {
+    position: absolute;
+    top: 12px;
+    right: calc(var(--gutter) - 8px);
+    display: flex;
+  }
+  .board-size .btn {
+    font-size: 19px;
+    color: var(--ink-soft);
+  }
+  .board-fit {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .board-text {
+    font-family: var(--font-card);
+    font-weight: 400;
+    line-height: 1.22;
+    text-align: center;
+    white-space: pre-wrap;
+    line-break: strict;
+    text-wrap: balance;
+    width: 100%;
+  }
+  .board-text.is-interim {
+    color: var(--ink-soft);
+  }
+  .board-empty {
+    font-size: 22px;
+    line-height: 1.6;
+    text-align: center;
+    color: var(--ink-faint);
+  }
+  .speak-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px var(--gutter) 12px;
+    border-top: 2px solid var(--line);
+  }
+  .speak-row {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 10px;
+  }
+  .speak-row-small {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .speak-row-small .btn {
+    font-size: 16px;
+    padding: 0 6px;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .btn-big {
+    min-height: 64px;
+    font-size: 20px;
+  }
+  .count {
+    min-width: 24px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--on-ink);
+    font-size: 14px;
+  }
+  .type-row {
+    display: flex;
+    gap: 10px;
+  }
+  .type-row textarea {
+    flex: 1;
+    min-height: var(--tap);
+    max-height: 120px;
+    resize: none;
+    border-radius: var(--r-ctl);
+    border: 2px solid var(--line);
+    background: var(--surface);
+    padding: 13px 14px;
+    font-size: 19px;
+    line-height: 1.4;
+    caret-color: var(--ink);
+  }
+  .type-row textarea::placeholder {
+    color: var(--ink-faint);
+  }
+  .type-row textarea:focus {
+    border-color: var(--ink);
+    outline: none;
+  }
+
+  /* ---------- Respond ---------- */
+  .panel-respond {
+    padding: 12px var(--gutter) 0;
+    gap: 12px;
+  }
+  .sub {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 4px 6px 16px 2px;
+  }
+  .sub[hidden] {
+    display: none;
+  }
+  .sub-hint {
+    font-size: 18px;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+  .yesno {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .card-answer {
+    min-height: min(24vh, 200px);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .card-answer .card-text {
+    font-size: clamp(52px, 15vw, 100px);
+  }
+
+  .card-answer .card-icon :global(svg) {
+    width: 52px;
+    height: 52px;
+  }
+  .quick {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .card-quick {
+    --stock: transparent;
+    min-height: 76px;
+    padding: 8px 6px;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: none;
+    transform: none;
+  }
+  .card-quick .card-icon :global(svg) {
+    width: 24px;
+    height: 24px;
+  }
+  .wall-title {
+    font-size: 17px;
+    color: var(--ink-soft);
+    margin: 20px 0 10px;
+  }
+  .card-quick .card-text {
+    font-size: clamp(18px, 5vw, 26px);
+    white-space: nowrap;
+  }
+  .pain-faces {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .pain-face {
+    min-height: 128px;
+  }
+  .pain-face .card-text {
+    font-size: clamp(22px, 6.2vw, 32px);
+    white-space: nowrap;
+  }
+  .pain-score {
+    position: absolute;
+    top: 6px;
+    right: 14px;
+    font-family: var(--font-card);
+    font-size: 52px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .pain-exact {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .pain-num {
+    min-height: 56px;
+    border-radius: 10px;
+    border: 2px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    padding: 0;
+  }
+  .sub-where {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .sub-where[hidden] {
+    display: none;
+  }
+  .where-view {
+    width: 200px;
+    margin: 0 auto;
+  }
+  .respond-seg {
+    margin-right: 6px;
+    margin-left: 2px;
+  }
+  .where-map {
+    flex: 1;
+    min-height: 0;
+  }
+  .where-picked {
+    font-size: 18px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    min-height: 2.6em;
+  }
+  .where-picked strong {
+    color: var(--ink);
+    font-family: var(--font-card);
+    font-weight: 400;
+    font-size: 22px;
+  }
+  .where-actions {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 10px;
+  }
+  .needs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .card-need .card-text {
+    white-space: nowrap;
+    font-size: clamp(26px, 8vw, 38px);
+  }
+  @media (min-width: 700px) {
+    .card-need .card-text {
+      font-size: clamp(30px, 4vw, 38px);
+    }
+  }
+
+  /* ---------- Draw ---------- */
+  .canvas-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .canvas-hint {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    font-size: 24px;
+    color: var(--ink-faint);
+    padding: 24px;
+    text-align: center;
+  }
+  .canvas-hint[hidden] {
+    display: none;
+  }
+  .draw-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 10px var(--gutter) 12px;
+    border-top: 2px solid var(--line);
+  }
+  .draw-controls .btn {
+    font-size: 17px;
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+  .draw-size {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 700px) {
+    .draw-controls {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+    .draw-size {
+      grid-column: auto;
+    }
+  }
+
+  /* ---------- Phrases ---------- */
+  .phrase-filter {
+    display: flex;
+    gap: 8px;
+    padding: 12px var(--gutter);
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  .phrase-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 var(--gutter) 16px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .phrase-footer {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 10px;
+    padding: 10px var(--gutter) 12px;
+    border-top: 2px solid var(--line);
+  }
+
+  /* ---------- Hold-up ---------- */
+  .holdup {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: var(--ground);
+    display: flex;
+    padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+  }
+  .holdup[hidden] {
+    display: none;
+  }
+  .holdup-card {
+    --stock: var(--ground);
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 22px;
+    background: var(--stock);
+    color: var(--card-ink);
+    border: 2px solid var(--card-edge);
+    padding: 20px 20px 16px;
+    min-height: 0;
+    animation: lift 380ms var(--ease-out) both;
+  }
+  .holdup-card.is-board {
+    color: var(--ink);
+    border-color: transparent;
+  }
+  @keyframes lift {
+    from {
+      transform: translateY(14%) scale(0.9) rotate(-1.6deg);
+      opacity: 0.4;
+    }
+  }
+  .holdup-who {
+    font-size: 17px;
+    opacity: 0.78;
+  }
+  .holdup-icon {
+    display: flex;
+    justify-content: center;
+    margin-top: 8px;
+  }
+  .holdup-icon:empty {
+    display: none;
+  }
+  .holdup-icon :global(svg) {
+    width: 84px;
+    height: 84px;
+  }
+  .holdup-fit {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .holdup-text {
+    font-family: var(--font-card);
+    font-weight: 400;
+    line-height: 1.18;
+    text-align: center;
+    white-space: pre-wrap;
+    line-break: strict;
+    text-wrap: balance;
+    width: 100%;
+  }
+  .holdup-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 10px;
+  }
+  .holdup-btn {
+    min-height: 68px;
+    font-size: 19px;
+    padding: 0 10px;
+    white-space: nowrap;
+    background: rgb(0 0 0 / 0.08);
+    border-color: currentColor;
+    color: inherit;
+  }
+  .holdup-close {
+    position: relative;
+    overflow: hidden;
+  }
+  .press-fill {
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0.22;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .holdup-close.is-pressing .press-fill {
+    transform: scaleX(1);
+    transition: transform var(--hold-ms, 900ms) linear;
+  }
+  .press-label {
+    position: relative;
+  }
+
+  /* ---------- Sheets ---------- */
+  .sheet {
+    width: min(100% - 24px, 560px);
+    max-height: min(86dvh, 760px);
+    margin: auto auto 12px;
+    border: 2px solid var(--line);
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--ink);
+    padding: 16px var(--gutter) 20px;
+  }
+  .sheet[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: sheet 260ms var(--ease-out);
+  }
+  .sheet form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  @keyframes sheet {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+  .sheet::backdrop {
+    background: rgb(0 0 0 / 0.72);
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sheet h2 {
+    font-size: 22px;
+  }
+  .confirm h2 {
+    font-size: 24px;
+    line-height: 1.35;
+  }
+  .confirm p {
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+  .confirm-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .log-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .log-empty {
+    color: var(--ink-faint);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .log-empty[hidden] {
+    display: none;
+  }
+  .field-label {
+    font-size: 16px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+  .sheet textarea {
+    resize: none;
+    border-radius: var(--r-ctl);
+    border: 2px solid var(--line);
+    background: var(--ground);
+    padding: 12px 14px;
+    font-size: 20px;
+    line-height: 1.4;
+    caret-color: var(--ink);
+  }
+  .sheet textarea:focus {
+    outline: none;
+    border-color: var(--ink);
+  }
+  .btn-wide {
+    width: 100%;
+    margin-top: 6px;
+  }
+  .theme-pick {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .theme-swatch {
+    min-height: 64px;
+    border-radius: var(--r-ctl);
+    font-size: 16px;
+    font-weight: 700;
+    border: 3px solid transparent;
+  }
+  .theme-swatch[aria-checked='true'] {
+    border-color: var(--ink);
+    outline: 2px solid var(--ground);
+    outline-offset: -6px;
+  }
+  .sw-by {
+    background: #0b0b0a;
+    color: #ffe600;
+  }
+  .sw-bw {
+    background: #000;
+    color: #fff;
+  }
+  .sw-wb {
+    background: #fff;
+    color: #0b0b0a;
+  }
+  .switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: var(--tap);
+    font-size: 18px;
+    border-top: 2px solid var(--line);
+    padding-top: 10px;
+  }
+  .switch input {
+    appearance: none;
+    width: 58px;
+    height: 34px;
+    border-radius: 999px;
+    background: var(--line);
+    position: relative;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color 160ms;
+  }
+  .switch input::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--ink-soft);
+    transition: transform 200ms var(--ease-out);
+  }
+  .switch input:checked {
+    background: var(--ink);
+  }
+  .switch input:checked::after {
+    transform: translateX(24px);
+    background: var(--on-ink);
+  }
+  .settings-note {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink-faint);
+  }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px);
+    transform: translateX(-50%);
+    z-index: 60;
+    width: min(100% - 24px, 520px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 10px 10px 18px;
+    border-radius: 16px;
+    background: var(--ink);
+    color: var(--on-ink);
+    font-size: 18px;
+    box-shadow: 0 10px 30px -8px rgb(0 0 0 / 0.6);
+    animation: sheet 240ms var(--ease-out);
+  }
+  .toast[hidden] {
+    display: none;
+  }
+  .toast .btn {
+    min-height: 48px;
+    border-color: var(--on-ink);
+    color: var(--on-ink);
+    flex-shrink: 0;
+  }
+
+  /* ---------- Larger screens (tablets) ---------- */
+  @media (min-width: 700px) {
+    :root {
+      --gutter: 24px;
+    }
+    .needs {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .pain-faces {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .speak-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .type-row {
+      grid-column: 1 / -1;
+      order: -1;
+    }
+  }
+  @media (min-width: 700px) {
+    .card-answer .card-text {
+      font-size: clamp(72px, 11vw, 120px);
+    }
+    .card-quick .card-text {
+      font-size: 28px;
+    }
+  }
+</style>

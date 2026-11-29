@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "sans tc",
+        "files": [
+          ".impeccable/mocks/decision/model-pick.html"
+        ],
+        "createdAt": "2026-11-29T15:05:07.833Z",
+        "reason": "Claude: spent decision-round sketch (unchosen direction), not shipping UI; it loads Noto Sans TC from Google Fonts as the sketch format requires"
+      }
+    ]
+  }
+}
