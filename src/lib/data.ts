@@ -97,6 +97,13 @@ export interface Phrase {
 
 /* ---------- Elder profiles ---------- */
 
+/**
+ * Elder profiles are hidden for now (field feedback: not needed yet). The code
+ * and any saved profiles stay; set this to true to bring the 選擇長輩 button back.
+ * The page markup reads it too, so the button never flashes before the script runs.
+ */
+export const ENABLE_ELDERS = false;
+
 export type Condition = 'hearing' | 'vision' | 'speech' | 'tremor' | 'dementia';
 
 export const CONDITIONS: { id: Condition; label: string; effect: string }[] = [

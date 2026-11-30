@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import BodyMap from '../components/BodyMap.astro';
 import { icon } from '../lib/icons';
-import { NEEDS, QUICK_ANSWERS, PAIN_FACES } from '../lib/data';
+import { ENABLE_ELDERS, NEEDS, QUICK_ANSWERS, PAIN_FACES } from '../lib/data';
 
 /**
  * Pain faces, one distinct expression per step so the levels can be told apart
@@ -40,8 +40,8 @@ const tabs = [
 
 <Base title="長輩溝通板">
   <header class="topbar">
-    <h1 class="brand" id="brand">長輩溝通板</h1>
-    <button class="elder-btn" type="button" id="elderBtn" aria-haspopup="dialog">
+    <h1 class:list={["brand", { "sr-only": ENABLE_ELDERS }]} id="brand">長輩溝通板</h1>
+    <button class="elder-btn" type="button" id="elderBtn" aria-haspopup="dialog" hidden={!ENABLE_ELDERS}>
       <Fragment set:html={icon('users', 24)} />
       <span class="elder-btn-name" id="elderName">選擇長輩</span>
     </button>

@@ -1,5 +1,5 @@
 import { icon } from './icons';
-import { CATEGORIES, CONDITIONS, CORE_NEEDS, DEFAULT_PHRASES, NEEDS, PAIN_FACES, type Condition, categoryById, painLabel, type Phrase, type Stock } from './data';
+import { CATEGORIES, CONDITIONS, CORE_NEEDS, DEFAULT_PHRASES, ENABLE_ELDERS, NEEDS, PAIN_FACES, type Condition, categoryById, painLabel, type Phrase, type Stock } from './data';
 
 /* ==========================================================================
    Storage
@@ -109,11 +109,6 @@ const saveVisit = () => {
 const savePhrases = () => save(KEYS.phrases, phrases);
 let elders: Elder[] = loadArray<Elder>(KEYS.elders) ?? [];
 const saveElders = () => save(KEYS.elders, elders);
-/**
- * Elder profiles are hidden for now (field feedback: not needed yet). The code
- * and any saved profiles stay; set this to true to bring the 選擇長輩 button back.
- */
-const ENABLE_ELDERS = false;
 const activeElder = () => (ENABLE_ELDERS ? (elders.find((e) => e.id === visit.elder) ?? null) : null);
 
 type PrefKey = 'theme' | 'rate' | 'autoSpeak' | 'boardSize';
