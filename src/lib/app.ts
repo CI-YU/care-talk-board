@@ -107,6 +107,16 @@ const saveVisit = () => {
   save(KEYS.visit, visit);
 };
 const savePhrases = () => save(KEYS.phrases, phrases);
+
+// Wording fixes to default phrases. Saved lists keep old text, so update it in
+// place unless the visitor already edited that phrase themselves.
+const PHRASE_FIXES: Record<string, [from: string, to: string]> = {
+  p5: ['慢慢說，我看得懂', '慢慢說，我聽得懂'],
+};
+if (phrases.some((p) => PHRASE_FIXES[p.id]?.[0] === p.text)) {
+  phrases = phrases.map((p) => (PHRASE_FIXES[p.id]?.[0] === p.text ? { ...p, text: PHRASE_FIXES[p.id][1] } : p));
+  savePhrases();
+}
 let elders: Elder[] = loadArray<Elder>(KEYS.elders) ?? [];
 const saveElders = () => save(KEYS.elders, elders);
 const activeElder = () => (ENABLE_ELDERS ? (elders.find((e) => e.id === visit.elder) ?? null) : null);

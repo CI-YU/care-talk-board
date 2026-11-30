@@ -123,7 +123,7 @@ export const DEFAULT_PHRASES: Phrase[] = [
   { id: 'p2', text: '請問現在哪裡不舒服？', cat: 'body', icon: 'stethoscope' },
   { id: 'p3', text: '記得按時吃藥喔', cat: 'meds', icon: 'pill' },
   { id: 'p4', text: '先喝口水休息一下', cat: 'food', icon: 'glass-water' },
-  { id: 'p5', text: '慢慢說，我看得懂', cat: 'calm', icon: 'heart-handshake' },
+  { id: 'p5', text: '慢慢說，我聽得懂', cat: 'calm', icon: 'heart-handshake' },
   { id: 'p6', text: '沒問題，交給我處理', cat: 'calm', icon: 'check' },
   { id: 'p7', text: '需要幫忙請跟我說', cat: 'calm', icon: 'hand-heart' },
   { id: 'p8', text: '請問今天吃飽了嗎？', cat: 'food', icon: 'utensils' },
