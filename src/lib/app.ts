@@ -883,6 +883,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   activePointer = e.pointerId;
   canvas.setPointerCapture(e.pointerId);
+  if (!$('toast').hidden) hideToast(); // writing again means the undo offer is no longer wanted
   current = { size: brush, pts: [pt(e)] };
   strokes.push(current);
   redraw();
@@ -890,7 +891,8 @@ canvas.addEventListener('pointerdown', (e) => {
 
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerId !== activePointer || !current) return;
-  const events = (e as any).getCoalescedEvents?.() ?? [e];
+  const coalesced: PointerEvent[] | undefined = (e as any).getCoalescedEvents?.();
+  const events = coalesced?.length ? coalesced : [e];
   for (const ce of events) current.pts.push(pt(ce));
   redraw();
 });
@@ -929,10 +931,52 @@ $('drawClear').addEventListener('click', () => {
   strokes = [];
   redraw();
   buzz(20);
-  toast('已清除手寫', () => {
-    strokes = before;
-    redraw();
-  });
+  toast(
+    '已清除手寫',
+    () => {
+      strokes = before;
+      redraw();
+    },
+    2500,
+  );
+});
+
+/* Full-screen handwriting: the board covers the header and tab bar. */
+let drawFullApi = false;
+
+function setDrawFull(on: boolean) {
+  if (document.body.classList.contains('draw-full') === on) return;
+  document.body.classList.toggle('draw-full', on);
+  $('drawFull').setAttribute('aria-pressed', String(on));
+  $('drawFullLabel').textContent = on ? '離開全螢幕' : '全螢幕';
+  if (on) {
+    drawFullApi = false;
+    document.documentElement
+      .requestFullscreen?.()
+      .then(() => (drawFullApi = true))
+      .catch(() => {});
+  } else if (drawFullApi && document.fullscreenElement) {
+    drawFullApi = false;
+    document.exitFullscreen?.().catch(() => {});
+  }
+  requestAnimationFrame(resizeCanvas);
+}
+
+$('drawFull').addEventListener('click', () => {
+  buzz();
+  setDrawFull(!document.body.classList.contains('draw-full'));
+});
+
+// The system back gesture or Esc leaves browser full screen; leave ours with it.
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && drawFullApi) {
+    drawFullApi = false;
+    setDrawFull(false);
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.body.classList.contains('draw-full')) setDrawFull(false);
 });
 
 /* ==========================================================================
@@ -1154,6 +1198,7 @@ $('addForm').addEventListener('submit', (e) => {
 const tabs = document.querySelectorAll<HTMLButtonElement>('.tab');
 
 function switchTab(id: string) {
+  if (id !== 'draw') setDrawFull(false);
   tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === id)));
   document.querySelectorAll<HTMLElement>('.panel').forEach((p) => (p.hidden = p.id !== `panel-${id}`));
   if (id === 'draw') requestAnimationFrame(resizeCanvas);

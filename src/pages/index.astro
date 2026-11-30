@@ -226,6 +226,11 @@ const tabs = [
           <Fragment set:html={icon('eraser', 22)} />
           <span>清除</span>
         </button>
+        <button class="btn" type="button" id="drawFull" aria-pressed="false">
+          <span class="draw-full-on"><Fragment set:html={icon('maximize-2', 22)} /></span>
+          <span class="draw-full-off"><Fragment set:html={icon('minimize-2', 22)} /></span>
+          <span id="drawFullLabel">全螢幕</span>
+        </button>
       </div>
     </section>
 
@@ -920,10 +925,34 @@ const tabs = [
   }
   .draw-controls {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr;
     gap: 10px;
     padding: 10px var(--gutter) 12px;
     border-top: 2px solid var(--line);
+  }
+  .draw-full-off {
+    display: none;
+  }
+  /* 全螢幕手寫: the board covers the header and tab bar. */
+  :global(body.draw-full) .panel-draw {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    max-width: none;
+    background: var(--ground);
+    padding-top: env(safe-area-inset-top);
+  }
+  :global(body.draw-full) .draw-controls {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  :global(body.draw-full) .draw-full-on {
+    display: none;
+  }
+  :global(body.draw-full) .draw-full-off {
+    display: contents;
+  }
+  :global(body.draw-full) .toast {
+    bottom: calc(env(safe-area-inset-bottom) + 140px);
   }
   .draw-controls .btn {
     font-size: 17px;
@@ -935,7 +964,10 @@ const tabs = [
   }
   @media (min-width: 700px) {
     .draw-controls {
-      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+    }
+    :global(body.draw-full) .toast {
+      bottom: calc(env(safe-area-inset-bottom) + 84px);
     }
     .draw-size {
       grid-column: auto;
